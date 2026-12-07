@@ -33,7 +33,7 @@ prompt APPLICATION 20918 - DocuGuest
 -- Application Export:
 --   Application:     20918
 --   Name:            DocuGuest
---   Exported By:     DANIELTR@CORREO.UGR.ES
+--   Exported By:     DIEGODELGADOP09@GMAIL.COM
 --   Flashback:       0
 --   Export Type:     Page Export
 --   Manifest
@@ -227,7 +227,7 @@ wwv_flow_imp_page.create_page_item(
 ,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(
   'number_of_columns', '1')).to_clob
 ,p_multi_value_type=>'SEPARATED'
-,p_multi_value_separator=>':'
+,p_multi_value_separator=>','
 );
 wwv_flow_imp_page.create_page_item(
  p_id=>wwv_flow_imp.id(21100608810478902786)
@@ -248,7 +248,7 @@ wwv_flow_imp_page.create_page_item(
 ,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(
   'number_of_columns', '1')).to_clob
 ,p_multi_value_type=>'SEPARATED'
-,p_multi_value_separator=>':'
+,p_multi_value_separator=>','
 );
 wwv_flow_imp_page.create_page_process(
  p_id=>wwv_flow_imp.id(21100613734354902822)
