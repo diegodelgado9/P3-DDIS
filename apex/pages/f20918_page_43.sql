@@ -33,7 +33,7 @@ prompt APPLICATION 20918 - DocuGuest
 -- Application Export:
 --   Application:     20918
 --   Name:            DocuGuest
---   Exported By:     DANIELTR@CORREO.UGR.ES
+--   Exported By:     ADRIIJMNZ08@GMAIL.COM
 --   Flashback:       0
 --   Export Type:     Page Export
 --   Manifest

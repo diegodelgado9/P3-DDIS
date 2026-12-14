@@ -67,16 +67,110 @@ wwv_flow_imp_page.create_page(
 ,p_page_component_map=>'03'
 );
 wwv_flow_imp_page.create_page_plug(
+ p_id=>wwv_flow_imp.id(22370871618321219242)
+,p_plug_name=>unistr('A\00F1adir comentario')
+,p_static_id=>unistr('a\00F1adir-comentario')
+,p_title=>unistr('A\00F1adir comentario')
+,p_parent_plug_id=>wwv_flow_imp.id(21154052376307355923)
+,p_region_template_options=>'#DEFAULT#:t-Region--scrollBody'
+,p_plug_template=>4075786578761660127
+,p_plug_display_sequence=>20
+,p_plug_display_point=>'SUB_REGIONS'
+,p_plug_item_display_point=>'ABOVE'
+,p_location=>null
+,p_plug_display_condition_type=>'EXISTS'
+,p_plug_display_when_condition=>'SELECT 1 FROM documento WHERE codigo_doc = :P22_CODIGO_DOC AND estado_doc = ''Publicado'''
+,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(
+  'expand_shortcuts', 'N',
+  'output_as', 'HTML')).to_clob
+);
+wwv_flow_imp_page.create_report_region(
+ p_id=>wwv_flow_imp.id(22370871168551219237)
+,p_name=>'Comentarios'
+,p_static_id=>'comentarios'
+,p_title=>'Comentarios'
+,p_parent_plug_id=>wwv_flow_imp.id(21154052376307355923)
+,p_template=>4075786578761660127
+,p_display_sequence=>10
+,p_region_template_options=>'#DEFAULT#:t-Region--scrollBody'
+,p_component_template_options=>'#DEFAULT#:t-Report--altRowsDefault:t-Report--rowHighlight'
+,p_display_point=>'SUB_REGIONS'
+,p_source_type=>'NATIVE_SQL_REPORT'
+,p_query_type=>'SQL'
+,p_source=>wwv_flow_string.join(wwv_flow_t_varchar2(
+'SELECT c.fecha_comentario AS "Fecha",',
+'       e.nombre || '' '' || e.apellidos AS "Autor",',
+'       CASE e.rol',
+'         WHEN ''Revisor''       THEN ''<strong>Revisor</strong>''',
+'         WHEN ''Administrador'' THEN ''<strong>Administrador</strong>''',
+'         ELSE e.rol END AS "Rol",',
+'       c.texto AS "Comentario"',
+'  FROM comentario c JOIN empleado e ON e.dni = c.dni_autor',
+' WHERE c.codigo_doc = :P22_CODIGO_DOC',
+' ORDER BY c.fecha_comentario DESC'))
+,p_ajax_enabled=>'Y'
+,p_lazy_loading=>false
+,p_query_row_template=>2542081983073888486
+,p_query_num_rows=>15
+,p_query_options=>'DERIVED_REPORT_COLUMNS'
+,p_query_num_rows_type=>'NEXT_PREVIOUS_LINKS'
+,p_pagination_display_position=>'BOTTOM_RIGHT'
+,p_csv_output=>'N'
+,p_prn_output=>'N'
+,p_sort_null=>'L'
+,p_plug_query_strip_html=>'N'
+);
+wwv_flow_imp_page.create_report_columns(
+ p_id=>wwv_flow_imp.id(22370871388954219239)
+,p_query_column_id=>2
+,p_column_alias=>'Autor'
+,p_column_display_sequence=>20
+,p_column_heading=>'Autor'
+,p_heading_alignment=>'LEFT'
+,p_derived_column=>'N'
+,p_include_in_export=>'Y'
+);
+wwv_flow_imp_page.create_report_columns(
+ p_id=>wwv_flow_imp.id(22370871561378219241)
+,p_query_column_id=>4
+,p_column_alias=>'Comentario'
+,p_column_display_sequence=>40
+,p_column_heading=>'Comentario'
+,p_heading_alignment=>'LEFT'
+,p_derived_column=>'N'
+,p_include_in_export=>'Y'
+);
+wwv_flow_imp_page.create_report_columns(
+ p_id=>wwv_flow_imp.id(22370871209237219238)
+,p_query_column_id=>1
+,p_column_alias=>'Fecha'
+,p_column_display_sequence=>10
+,p_column_heading=>'Fecha'
+,p_heading_alignment=>'LEFT'
+,p_derived_column=>'N'
+,p_include_in_export=>'Y'
+);
+wwv_flow_imp_page.create_report_columns(
+ p_id=>wwv_flow_imp.id(22370871492088219240)
+,p_query_column_id=>3
+,p_column_alias=>'Rol'
+,p_column_display_sequence=>30
+,p_column_heading=>'Rol'
+,p_heading_alignment=>'LEFT'
+,p_display_as=>'WITHOUT_MODIFICATION'
+,p_derived_column=>'N'
+,p_include_in_export=>'Y'
+);
+wwv_flow_imp_page.create_page_plug(
  p_id=>wwv_flow_imp.id(21154052376307355923)
 ,p_plug_name=>unistr('Comentarios P\00FAblicos')
 ,p_static_id=>unistr('comentarios-p\00FAblicos')
 ,p_title=>unistr('Comentarios P\00FAblicos')
 ,p_region_template_options=>'#DEFAULT#:t-Region--scrollBody'
 ,p_plug_template=>4075786578761660127
-,p_plug_display_sequence=>40
+,p_plug_display_sequence=>50
 ,p_plug_item_display_point=>'ABOVE'
 ,p_location=>null
-,p_plug_source=>unistr('<p>Espacio reservado para la regi\00F3n de comentarios (Subsistema 3).</p>')
 ,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(
   'expand_shortcuts', 'N',
   'output_as', 'HTML')).to_clob
@@ -214,7 +308,7 @@ wwv_flow_imp_page.create_report_region(
 ,p_static_id=>'historial-de-versiones'
 ,p_title=>'Historial de Versiones'
 ,p_template=>4075786578761660127
-,p_display_sequence=>30
+,p_display_sequence=>40
 ,p_region_template_options=>'#DEFAULT#:t-Region--scrollBody'
 ,p_component_template_options=>'#DEFAULT#:t-Report--altRowsDefault:t-Report--rowHighlight'
 ,p_source_type=>'NATIVE_SQL_REPORT'
@@ -292,6 +386,72 @@ wwv_flow_imp_page.create_report_columns(
 ,p_derived_column=>'N'
 ,p_include_in_export=>'Y'
 );
+wwv_flow_imp_page.create_report_region(
+ p_id=>wwv_flow_imp.id(22370872152293219247)
+,p_name=>unistr('Resultado de la Revisi\00F3n')
+,p_static_id=>unistr('resultado-de-la-revisi\00F3n')
+,p_template=>4075786578761660127
+,p_display_sequence=>20
+,p_region_template_options=>'#DEFAULT#:t-Region--scrollBody'
+,p_component_template_options=>'#DEFAULT#:t-Report--altRowsDefault:t-Report--rowHighlight'
+,p_source_type=>'NATIVE_SQL_REPORT'
+,p_query_type=>'SQL'
+,p_source=>wwv_flow_string.join(wwv_flow_t_varchar2(
+unistr('SELECT d.decision AS "Decisi\00F3n",'),
+'       e.nombre || '' '' || e.apellidos AS "Revisor",',
+'       d.motivo_feedback AS "Comentarios del revisor"',
+'  FROM documento d LEFT JOIN empleado e ON e.dni = d.dni_revisor',
+' WHERE d.codigo_doc = :P22_CODIGO_DOC'))
+,p_display_when_condition=>wwv_flow_string.join(wwv_flow_t_varchar2(
+'SELECT 1 FROM documento',
+' WHERE codigo_doc = :P22_CODIGO_DOC AND decision IS NOT NULL',
+'   AND (dni_autor = :F_USER_DNI OR :F_USER_ROL IN (''Administrador'',''Revisor''))'))
+,p_display_condition_type=>'EXISTS'
+,p_ajax_enabled=>'Y'
+,p_lazy_loading=>false
+,p_query_row_template=>2542081983073888486
+,p_query_num_rows=>15
+,p_query_options=>'DERIVED_REPORT_COLUMNS'
+,p_query_num_rows_type=>'NEXT_PREVIOUS_LINKS'
+,p_pagination_display_position=>'BOTTOM_RIGHT'
+,p_csv_output=>'N'
+,p_prn_output=>'N'
+,p_sort_null=>'L'
+,p_plug_query_strip_html=>'N'
+);
+wwv_flow_imp_page.create_report_columns(
+ p_id=>wwv_flow_imp.id(22370872423467219250)
+,p_query_column_id=>3
+,p_column_alias=>'Comentarios del revisor'
+,p_column_display_sequence=>30
+,p_column_heading=>'Comentarios Del Revisor'
+,p_heading_alignment=>'LEFT'
+,p_disable_sort_column=>'N'
+,p_derived_column=>'N'
+,p_include_in_export=>'Y'
+);
+wwv_flow_imp_page.create_report_columns(
+ p_id=>wwv_flow_imp.id(22370872219436219248)
+,p_query_column_id=>1
+,p_column_alias=>unistr('Decisi\00F3n')
+,p_column_display_sequence=>10
+,p_column_heading=>unistr('Decisi\00F3n')
+,p_heading_alignment=>'LEFT'
+,p_disable_sort_column=>'N'
+,p_derived_column=>'N'
+,p_include_in_export=>'Y'
+);
+wwv_flow_imp_page.create_report_columns(
+ p_id=>wwv_flow_imp.id(22370872311547219249)
+,p_query_column_id=>2
+,p_column_alias=>'Revisor'
+,p_column_display_sequence=>20
+,p_column_heading=>'Revisor'
+,p_heading_alignment=>'LEFT'
+,p_disable_sort_column=>'N'
+,p_derived_column=>'N'
+,p_include_in_export=>'Y'
+);
 wwv_flow_imp_page.create_page_plug(
  p_id=>wwv_flow_imp.id(21159763419031169264)
 ,p_plug_name=>unistr('Ruta de Navegaci\00F3n')
@@ -319,6 +479,47 @@ wwv_flow_imp_page.create_page_button(
 ,p_button_image_alt=>'Archivar Documento'
 ,p_button_position=>'DELETE'
 ,p_confirm_message=>unistr('\00BFSeguro que deseas archivar este documento? No se borrar\00E1, pero pasar\00E1 a estado Archivado.')
+,p_button_condition=>wwv_flow_string.join(wwv_flow_t_varchar2(
+'SELECT 1',
+'  FROM DOCUMENTO',
+' WHERE CODIGO_DOC = :P22_CODIGO_DOC',
+'   AND ESTADO_DOC != ''Archivado'''))
+,p_button_condition_type=>'EXISTS'
+,p_security_scheme=>wwv_flow_imp.id(20580962420946177889)
+);
+wwv_flow_imp_page.create_page_button(
+ p_id=>wwv_flow_imp.id(22370871913121219245)
+,p_button_sequence=>20
+,p_button_plug_id=>wwv_flow_imp.id(22370871618321219242)
+,p_button_name=>unistr('A\00D1ADIR_COMENTARIO')
+,p_static_id=>unistr('a\00F1adir-comentario')
+,p_show_as_disabled=>false
+,p_button_action=>'SUBMIT'
+,p_button_template_options=>'#DEFAULT#'
+,p_button_template_id=>4075790603270660137
+,p_button_image_alt=>unistr('A\00F1adir comentario')
+,p_icon_css_classes=>'fa-comment'
+,p_grid_new_row=>'Y'
+);
+wwv_flow_imp_page.create_page_button(
+ p_id=>wwv_flow_imp.id(17869108495189432639)
+,p_button_sequence=>20
+,p_button_plug_id=>wwv_flow_imp.id(21154050650985355906)
+,p_button_name=>'DESARCHIVAR_DOC'
+,p_static_id=>'desarchivar-doc'
+,p_show_as_disabled=>false
+,p_button_action=>'SUBMIT'
+,p_button_template_options=>'#DEFAULT#'
+,p_button_template_id=>4075790603270660137
+,p_button_image_alt=>'Desarchivar Documento'
+,p_button_position=>'DELETE'
+,p_confirm_message=>unistr('\00BFSeguro que quieres desarchivar este documento?')
+,p_button_condition=>wwv_flow_string.join(wwv_flow_t_varchar2(
+'SELECT 1',
+'  FROM DOCUMENTO',
+' WHERE CODIGO_DOC = :P22_CODIGO_DOC',
+'   AND ESTADO_DOC = ''Archivado'''))
+,p_button_condition_type=>'EXISTS'
 ,p_security_scheme=>wwv_flow_imp.id(20580962420946177889)
 );
 wwv_flow_imp_page.create_page_button(
@@ -351,14 +552,62 @@ wwv_flow_imp_page.create_page_button(
 ,p_warn_on_unsaved_changes=>null
 ,p_security_scheme=>wwv_flow_imp.id(20581149472150489759)
 );
+wwv_flow_imp_page.create_page_button(
+ p_id=>wwv_flow_imp.id(22370870933760219235)
+,p_button_sequence=>10
+,p_button_plug_id=>wwv_flow_imp.id(21154050650985355906)
+,p_button_name=>'SOLICITAR_REVISION'
+,p_static_id=>'solicitar-revision'
+,p_show_as_disabled=>false
+,p_button_action=>'SUBMIT'
+,p_button_template_options=>'#DEFAULT#'
+,p_button_template_id=>4075790603270660137
+,p_button_image_alt=>unistr('Solicitar revisi\00F3n')
+,p_button_position=>'CHANGE'
+,p_button_condition=>wwv_flow_string.join(wwv_flow_t_varchar2(
+'SELECT 1 FROM documento',
+' WHERE codigo_doc = :P22_CODIGO_DOC',
+'   AND estado_doc IN (''Borrador'',''Rechazado'')',
+'   AND (dni_autor = :F_USER_DNI OR :F_USER_ROL = ''Administrador'')'))
+,p_button_condition_type=>'EXISTS'
+,p_icon_css_classes=>'fa-paper-plane'
+);
 wwv_flow_imp_page.create_page_item(
  p_id=>wwv_flow_imp.id(21154051530516355915)
 ,p_name=>'P22_CODIGO_DOC'
-,p_item_sequence=>20
+,p_item_sequence=>30
 ,p_source_type=>'ALWAYS_NULL'
 ,p_display_as=>'NATIVE_HIDDEN'
 ,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(
   'value_protected', 'N')).to_clob
+);
+wwv_flow_imp_page.create_page_item(
+ p_id=>wwv_flow_imp.id(22370871808649219244)
+,p_name=>'P22_NUEVO_COMENTARIO'
+,p_item_sequence=>10
+,p_item_plug_id=>wwv_flow_imp.id(22370871618321219242)
+,p_prompt=>'Tu comentario'
+,p_source_type=>'ALWAYS_NULL'
+,p_display_as=>'NATIVE_TEXT_FIELD'
+,p_cSize=>30
+,p_field_template=>1612549609962752680
+,p_item_template_options=>'#DEFAULT#'
+,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(
+  'disabled', 'N',
+  'submit_when_enter_pressed', 'N',
+  'subtype', 'TEXT',
+  'trim_spaces', 'BOTH')).to_clob
+);
+wwv_flow_imp_page.create_page_validation(
+ p_id=>wwv_flow_imp.id(23433852585667669004)
+,p_validation_name=>unistr('Comentario no vac\00EDo')
+,p_static_id=>unistr('comentario-no-vac\00EDo')
+,p_validation_sequence=>10
+,p_validation=>'P22_NUEVO_COMENTARIO'
+,p_validation_type=>'ITEM_NOT_NULL'
+,p_error_message=>'Escribe un comentario antes de enviar.'
+,p_when_button_pressed=>wwv_flow_imp.id(22370871913121219245)
+,p_error_display_location=>'INLINE_WITH_FIELD_AND_NOTIFICATION'
 );
 wwv_flow_imp_page.create_page_da_event(
  p_id=>wwv_flow_imp.id(21154053807182355938)
@@ -405,6 +654,44 @@ wwv_flow_imp_page.create_page_process(
 ,p_internal_uid=>21154052810301355928
 );
 wwv_flow_imp_page.create_page_process(
+ p_id=>wwv_flow_imp.id(23433852426482669003)
+,p_process_sequence=>40
+,p_process_point=>'AFTER_SUBMIT'
+,p_process_type=>'NATIVE_PLSQL'
+,p_process_name=>unistr('A\00F1adir comentario')
+,p_static_id=>unistr('a\00F1adir-comentario')
+,p_process_sql_clob=>wwv_flow_string.join(wwv_flow_t_varchar2(
+'INSERT INTO comentario (codigo_doc, dni_autor, texto)',
+'VALUES (:P22_CODIGO_DOC, :F_USER_DNI, TRIM(:P22_NUEVO_COMENTARIO));',
+':P22_NUEVO_COMENTARIO := NULL;'))
+,p_process_clob_language=>'PLSQL'
+,p_error_display_location=>'INLINE_IN_NOTIFICATION'
+,p_process_when_button_id=>wwv_flow_imp.id(22370871913121219245)
+,p_process_success_message=>unistr('Comentario a\00F1adido.')
+,p_internal_uid=>23433852426482669003
+);
+wwv_flow_imp_page.create_page_process(
+ p_id=>wwv_flow_imp.id(17869108577378432640)
+,p_process_sequence=>50
+,p_process_point=>'AFTER_SUBMIT'
+,p_process_type=>'NATIVE_PLSQL'
+,p_process_name=>'Desarchivar Documento'
+,p_static_id=>'desarchivar-documento'
+,p_process_sql_clob=>wwv_flow_string.join(wwv_flow_t_varchar2(
+'UPDATE DOCUMENTO',
+'   SET ESTADO_DOC = CASE ',
+'                      WHEN DECISION = ''Aprobado'' THEN ''Publicado''',
+'                      WHEN DECISION = ''Rechazado'' THEN ''Rechazado''',
+'                      ELSE ''Borrador''',
+'                    END',
+' WHERE CODIGO_DOC = :P22_CODIGO_DOC;'))
+,p_process_clob_language=>'PLSQL'
+,p_error_display_location=>'INLINE_IN_NOTIFICATION'
+,p_process_when_button_id=>wwv_flow_imp.id(17869108495189432639)
+,p_process_success_message=>'Documento desarchivado correctamente.'
+,p_internal_uid=>17869108577378432640
+);
+wwv_flow_imp_page.create_page_process(
  p_id=>wwv_flow_imp.id(21154052778204355927)
 ,p_process_sequence=>10
 ,p_process_point=>'AFTER_SUBMIT'
@@ -441,6 +728,20 @@ wwv_flow_imp_page.create_page_process(
 ,p_error_display_location=>'INLINE_IN_NOTIFICATION'
 ,p_process_when_button_id=>wwv_flow_imp.id(21154052450297355924)
 ,p_internal_uid=>21154052778204355927
+);
+wwv_flow_imp_page.create_page_process(
+ p_id=>wwv_flow_imp.id(22370871078511219236)
+,p_process_sequence=>30
+,p_process_point=>'AFTER_SUBMIT'
+,p_process_type=>'NATIVE_PLSQL'
+,p_process_name=>unistr('Solicitar revisi\00F3n')
+,p_static_id=>unistr('solicitar-revisi\00F3n')
+,p_process_sql_clob=>'pr_solicitar_revision(:P22_CODIGO_DOC, :F_USER_DNI);'
+,p_process_clob_language=>'PLSQL'
+,p_error_display_location=>'INLINE_IN_NOTIFICATION'
+,p_process_when_button_id=>wwv_flow_imp.id(22370870933760219235)
+,p_process_success_message=>unistr('Documento enviado a revisi\00F3n.')
+,p_internal_uid=>22370871078511219236
 );
 end;
 /
