@@ -33,16 +33,16 @@ prompt APPLICATION 20918 - DocuGuest
 -- Application Export:
 --   Application:     20918
 --   Name:            DocuGuest
---   Date and Time:   17:22 Monday December 14, 2026
---   Exported By:     ADRIIJMNZ08@GMAIL.COM
+--   Date and Time:   15:55 Viernes Diciembre 18, 2026
+--   Exported By:     DIEGODELGADOP09@GMAIL.COM
 --   Flashback:       0
 --   Export Type:     Application Export
 --     Pages:                     17
---       Items:                   38
+--       Items:                   36
 --       Validations:              4
---       Processes:               26
---       Regions:                 34
---       Buttons:                 24
+--       Processes:               28
+--       Regions:                 35
+--       Buttons:                 25
 --       Dynamic Actions:          5
 --     Shared Components:
 --       Logic:
@@ -109,12 +109,12 @@ wwv_imp_workspace.create_flow(
 ,p_substitution_string_01=>'APP_NAME'
 ,p_substitution_value_01=>'DocuGuest'
 ,p_created_on=>wwv_flow_imp.dz('20261204201704Z')
-,p_last_updated_on=>wwv_flow_imp.dz('20261214162926Z')
+,p_last_updated_on=>wwv_flow_imp.dz('20261218155329Z')
 ,p_created_by=>'DIEGODELGADOP09@GMAIL.COM'
-,p_last_updated_by=>'ADRIIJMNZ08@GMAIL.COM'
+,p_last_updated_by=>'DIEGODELGADOP09@GMAIL.COM'
 ,p_file_prefix=>nvl(wwv_flow_application_install.get_static_app_file_prefix,'')
 ,p_files_version=>2461381212419
-,p_version_scn=>'15871338263699'
+,p_version_scn=>'15872864154567'
 ,p_print_server_type=>'INSTANCE'
 ,p_file_storage=>'DB'
 ,p_is_pwa=>'Y'
@@ -18938,9 +18938,9 @@ wwv_flow_imp_page.create_page(
 ,p_protection_level=>'C'
 ,p_page_component_map=>'16'
 ,p_created_on=>wwv_flow_imp.dz('20261206190908Z')
-,p_last_updated_on=>wwv_flow_imp.dz('20261206192539Z')
+,p_last_updated_on=>wwv_flow_imp.dz('20261218150212Z')
 ,p_created_by=>'ADRIIJMNZ08@GMAIL.COM'
-,p_last_updated_by=>'ADRIIJMNZ08@GMAIL.COM'
+,p_last_updated_by=>'DIEGODELGADOP09@GMAIL.COM'
 );
 wwv_flow_imp_page.create_page_plug(
  p_id=>wwv_flow_imp.id(18751338848830849540)
@@ -19075,10 +19075,13 @@ wwv_flow_imp_page.create_page_item(
 ,p_source_type=>'ALWAYS_NULL'
 ,p_display_as=>'NATIVE_SELECT_LIST'
 ,p_lov=>wwv_flow_string.join(wwv_flow_t_varchar2(
-'SELECT nombre_tipo AS d, codigo_tipo AS r',
-'  FROM tipodoc',
-' WHERE INSTR('','' || REPLACE(permisos_escritura, '' '', '''') || '','', '','' || :F_USER_ROL || '','') > 0',
-' ORDER BY nombre_tipo'))
+'SELECT t.nombre_tipo AS d, t.codigo_tipo AS r',
+'  FROM tipodoc t',
+'  JOIN tipodoc_permiso tp ON tp.codigo_tipo = t.codigo_tipo',
+' WHERE tp.rol = :F_USER_ROL',
+'   AND tp.puede_escribir = ''S''',
+' ORDER BY t.nombre_tipo',
+''))
 ,p_lov_display_null=>'YES'
 ,p_cHeight=>1
 ,p_field_template=>1612549609962752680
@@ -19087,9 +19090,9 @@ wwv_flow_imp_page.create_page_item(
 ,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(
   'page_action_on_selection', 'NONE')).to_clob
 ,p_created_on=>wwv_flow_imp.dz('20261206191751Z')
-,p_updated_on=>wwv_flow_imp.dz('20261206192235Z')
+,p_updated_on=>wwv_flow_imp.dz('20261218150212Z')
 ,p_created_by=>'ADRIIJMNZ08@GMAIL.COM'
-,p_updated_by=>'ADRIIJMNZ08@GMAIL.COM'
+,p_updated_by=>'DIEGODELGADOP09@GMAIL.COM'
 );
 wwv_flow_imp_page.create_page_item(
  p_id=>wwv_flow_imp.id(18751339331637849545)
@@ -19234,7 +19237,7 @@ wwv_flow_imp_page.create_page(
 ,p_protection_level=>'C'
 ,p_page_component_map=>'03'
 ,p_created_on=>wwv_flow_imp.dz('20261206194435Z')
-,p_last_updated_on=>wwv_flow_imp.dz('20261214162530Z')
+,p_last_updated_on=>wwv_flow_imp.dz('20261218155329Z')
 ,p_created_by=>'ADRIIJMNZ08@GMAIL.COM'
 ,p_last_updated_by=>'DIEGODELGADOP09@GMAIL.COM'
 );
@@ -19385,7 +19388,24 @@ wwv_flow_imp_page.create_report_region(
 '       c.nombre_cat AS categoria,',
 '       t.nombre_tipo AS tipo,',
 '       e.nombre || '' '' || e.apellidos AS autor,',
-'       d.fecha_subida,',
+'       TO_CHAR(',
+'           FROM_TZ(CAST(d.fecha_subida AS TIMESTAMP), ''UTC'') AT TIME ZONE ''Europe/Madrid'',',
+'           ''DD/MM/YYYY HH24:MI''',
+'       ) AS fecha_subida,',
+'       TO_CHAR(',
+'           FROM_TZ(',
+'               CAST(',
+'                   NVL(',
+'                       (SELECT MAX(v.fecha_version)',
+'                          FROM version v',
+'                         WHERE v.codigo_doc = d.codigo_doc),',
+'                       d.fecha_subida',
+'                   ) AS TIMESTAMP',
+'               ),',
+'               ''UTC''',
+'           ) AT TIME ZONE ''Europe/Madrid'',',
+'           ''DD/MM/YYYY HH24:MI''',
+'       ) AS ultima_actualizacion,',
 '       (SELECT LISTAGG(de.nombre_etiqueta, '', '') WITHIN GROUP (ORDER BY de.nombre_etiqueta)',
 '          FROM documento_etiqueta de',
 '         WHERE de.codigo_doc = d.codigo_doc) AS etiquetas',
@@ -19393,7 +19413,8 @@ wwv_flow_imp_page.create_report_region(
 '  LEFT JOIN categoria c ON c.codigo_cat = d.codigo_cat',
 '  LEFT JOIN tipodoc t   ON t.codigo_tipo = d.codigo_tipo',
 '  JOIN empleado e       ON e.dni = d.dni_autor',
-' WHERE d.codigo_doc = :P22_CODIGO_DOC'))
+' WHERE d.codigo_doc = :P22_CODIGO_DOC',
+''))
 ,p_ajax_enabled=>'Y'
 ,p_lazy_loading=>false
 ,p_query_row_template=>2542081983073888486
@@ -19406,9 +19427,9 @@ wwv_flow_imp_page.create_report_region(
 ,p_sort_null=>'L'
 ,p_plug_query_strip_html=>'N'
 ,p_created_on=>wwv_flow_imp.dz('20261206195411Z')
-,p_updated_on=>wwv_flow_imp.dz('20261206195412Z')
+,p_updated_on=>wwv_flow_imp.dz('20261218155329Z')
 ,p_created_by=>'ADRIIJMNZ08@GMAIL.COM'
-,p_updated_by=>'ADRIIJMNZ08@GMAIL.COM'
+,p_updated_by=>'DIEGODELGADOP09@GMAIL.COM'
 );
 wwv_flow_imp_page.create_report_columns(
  p_id=>wwv_flow_imp.id(21154051299780355912)
@@ -19464,7 +19485,7 @@ wwv_flow_imp_page.create_report_columns(
 );
 wwv_flow_imp_page.create_report_columns(
  p_id=>wwv_flow_imp.id(21154051469712355914)
-,p_query_column_id=>8
+,p_query_column_id=>9
 ,p_column_alias=>'ETIQUETAS'
 ,p_column_display_sequence=>80
 ,p_column_heading=>'Etiquetas'
@@ -19472,8 +19493,8 @@ wwv_flow_imp_page.create_report_columns(
 ,p_disable_sort_column=>'N'
 ,p_derived_column=>'N'
 ,p_include_in_export=>'Y'
-,p_updated_on=>wwv_flow_imp.dz('20261206195412Z')
-,p_updated_by=>'ADRIIJMNZ08@GMAIL.COM'
+,p_updated_on=>wwv_flow_imp.dz('20261218154906Z')
+,p_updated_by=>'DIEGODELGADOP09@GMAIL.COM'
 );
 wwv_flow_imp_page.create_report_columns(
  p_id=>wwv_flow_imp.id(21154051394854355913)
@@ -19513,6 +19534,19 @@ wwv_flow_imp_page.create_report_columns(
 ,p_include_in_export=>'Y'
 ,p_updated_on=>wwv_flow_imp.dz('20261206195412Z')
 ,p_updated_by=>'ADRIIJMNZ08@GMAIL.COM'
+);
+wwv_flow_imp_page.create_report_columns(
+ p_id=>wwv_flow_imp.id(25417061348541483415)
+,p_query_column_id=>8
+,p_column_alias=>'ULTIMA_ACTUALIZACION'
+,p_column_display_sequence=>90
+,p_column_heading=>'Ultima Actualizacion'
+,p_heading_alignment=>'LEFT'
+,p_disable_sort_column=>'N'
+,p_derived_column=>'N'
+,p_include_in_export=>'Y'
+,p_updated_on=>wwv_flow_imp.dz('20261218154906Z')
+,p_updated_by=>'DIEGODELGADOP09@GMAIL.COM'
 );
 wwv_flow_imp_page.create_report_region(
  p_id=>wwv_flow_imp.id(21154051634145355916)
@@ -19896,9 +19930,9 @@ wwv_flow_imp_page.create_page_da_event(
 ,p_execution_type=>'IMMEDIATE'
 ,p_bind_event_type=>'apexafterclosedialog'
 ,p_created_on=>wwv_flow_imp.dz('20261206200842Z')
-,p_updated_on=>wwv_flow_imp.dz('20261206200842Z')
+,p_updated_on=>wwv_flow_imp.dz('20261218155153Z')
 ,p_created_by=>'ADRIIJMNZ08@GMAIL.COM'
-,p_updated_by=>'ADRIIJMNZ08@GMAIL.COM'
+,p_updated_by=>'DIEGODELGADOP09@GMAIL.COM'
 );
 wwv_flow_imp_page.create_page_da_action(
  p_id=>wwv_flow_imp.id(21154053966264355939)
@@ -19916,6 +19950,23 @@ wwv_flow_imp_page.create_page_da_action(
 ,p_updated_on=>wwv_flow_imp.dz('20261206200842Z')
 ,p_created_by=>'ADRIIJMNZ08@GMAIL.COM'
 ,p_updated_by=>'ADRIIJMNZ08@GMAIL.COM'
+);
+wwv_flow_imp_page.create_page_da_action(
+ p_id=>wwv_flow_imp.id(25417061478623483416)
+,p_event_id=>wwv_flow_imp.id(21154053807182355938)
+,p_event_result=>'TRUE'
+,p_action_sequence=>20
+,p_execute_on_page_init=>'N'
+,p_static_id=>'native-refresh_1'
+,p_action=>'NATIVE_REFRESH'
+,p_affected_elements_type=>'REGION'
+,p_affected_region_id=>wwv_flow_imp.id(21154050650985355906)
+,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(
+  'maintain_pagination', 'N')).to_clob
+,p_created_on=>wwv_flow_imp.dz('20261218155153Z')
+,p_updated_on=>wwv_flow_imp.dz('20261218155153Z')
+,p_created_by=>'DIEGODELGADOP09@GMAIL.COM'
+,p_updated_by=>'DIEGODELGADOP09@GMAIL.COM'
 );
 wwv_flow_imp_page.create_page_process(
  p_id=>wwv_flow_imp.id(21154052810301355928)
@@ -20462,6 +20513,7 @@ wwv_flow_imp_page.create_page(
 ,p_alias=>'EVALUAR-DOCUMENTO'
 ,p_page_mode=>'MODAL'
 ,p_step_title=>'Evaluar Documento'
+,p_reload_on_submit=>'A'
 ,p_autocomplete_on_off=>'OFF'
 ,p_step_template=>2103835248774687739
 ,p_page_template_options=>'#DEFAULT#'
@@ -20470,9 +20522,9 @@ wwv_flow_imp_page.create_page(
 ,p_protection_level=>'C'
 ,p_page_component_map=>'16'
 ,p_created_on=>wwv_flow_imp.dz('20261209115144Z')
-,p_last_updated_on=>wwv_flow_imp.dz('20261212101700Z')
+,p_last_updated_on=>wwv_flow_imp.dz('20261218154009Z')
 ,p_created_by=>'PELAYORUIZMONTAN@GMAIL.COM'
-,p_last_updated_by=>'PELAYORUIZMONTAN@GMAIL.COM'
+,p_last_updated_by=>'DIEGODELGADOP09@GMAIL.COM'
 );
 wwv_flow_imp_page.create_page_plug(
  p_id=>wwv_flow_imp.id(22370869633895219222)
@@ -20521,6 +20573,24 @@ wwv_flow_imp_page.create_component_da_action(
 ,p_updated_on=>wwv_flow_imp.dz('20261209160552Z')
 ,p_created_by=>'PELAYORUIZMONTAN@GMAIL.COM'
 ,p_updated_by=>'PELAYORUIZMONTAN@GMAIL.COM'
+);
+wwv_flow_imp_page.create_page_button(
+ p_id=>wwv_flow_imp.id(25417061165808483413)
+,p_button_sequence=>60
+,p_button_plug_id=>wwv_flow_imp.id(22370869633895219222)
+,p_button_name=>'DESCARGAR_REV'
+,p_static_id=>'descargar-rev'
+,p_show_as_disabled=>false
+,p_button_action=>'SUBMIT'
+,p_button_template_options=>'#DEFAULT#'
+,p_button_template_id=>4075790603270660137
+,p_button_image_alt=>'Descargar Archivo'
+,p_button_execute_validations=>'N'
+,p_grid_new_row=>'Y'
+,p_created_on=>wwv_flow_imp.dz('20261218153352Z')
+,p_updated_on=>wwv_flow_imp.dz('20261218153352Z')
+,p_created_by=>'DIEGODELGADOP09@GMAIL.COM'
+,p_updated_by=>'DIEGODELGADOP09@GMAIL.COM'
 );
 wwv_flow_imp_page.create_page_button(
  p_id=>wwv_flow_imp.id(22370870378025219229)
@@ -20644,7 +20714,7 @@ wwv_flow_imp_page.create_page_validation(
 );
 wwv_flow_imp_page.create_page_process(
  p_id=>wwv_flow_imp.id(22370870602784219232)
-,p_process_sequence=>20
+,p_process_sequence=>30
 ,p_process_point=>'AFTER_SUBMIT'
 ,p_process_type=>'NATIVE_CLOSE_WINDOW'
 ,p_process_name=>unistr('Cerrar di\00E1logo')
@@ -20653,11 +20723,55 @@ wwv_flow_imp_page.create_page_process(
   'show_success_messages', 'Y')).to_clob
 ,p_error_display_location=>'INLINE_IN_NOTIFICATION'
 ,p_process_when_button_id=>wwv_flow_imp.id(22370870378025219229)
+,p_process_when=>'DESCARGAR_REV'
+,p_process_when_type=>'REQUEST_NOT_IN_CONDITION'
 ,p_internal_uid=>22370870602784219232
 ,p_created_on=>wwv_flow_imp.dz('20261209160856Z')
-,p_updated_on=>wwv_flow_imp.dz('20261209160856Z')
+,p_updated_on=>wwv_flow_imp.dz('20261218154009Z')
 ,p_created_by=>'PELAYORUIZMONTAN@GMAIL.COM'
-,p_updated_by=>'PELAYORUIZMONTAN@GMAIL.COM'
+,p_updated_by=>'DIEGODELGADOP09@GMAIL.COM'
+);
+wwv_flow_imp_page.create_page_process(
+ p_id=>wwv_flow_imp.id(25417061257736483414)
+,p_process_sequence=>5
+,p_process_point=>'AFTER_SUBMIT'
+,p_process_type=>'NATIVE_PLSQL'
+,p_process_name=>unistr('Descargar Archivo Revisi\00F3n')
+,p_static_id=>unistr('descargar-archivo-revisi\00F3n')
+,p_process_sql_clob=>wwv_flow_string.join(wwv_flow_t_varchar2(
+'DECLARE',
+'    v_blob     version.archivo_blob%TYPE;',
+'    v_filename version.nombre_archivo%TYPE;',
+'    v_mime     version.mime_type%TYPE;',
+'    v_url      version.archivo_url%TYPE;',
+'BEGIN',
+'    SELECT archivo_blob, nombre_archivo, mime_type, archivo_url',
+'      INTO v_blob, v_filename, v_mime, v_url',
+'      FROM version',
+'     WHERE codigo_doc = :P31_CODIGO_DOC',
+'     ORDER BY id_version DESC',
+'     FETCH FIRST 1 ROW ONLY;',
+'',
+'    IF v_blob IS NOT NULL THEN',
+'        sys.htp.init;',
+'        sys.owa_util.mime_header(NVL(v_mime, ''application/octet-stream''), FALSE);',
+'        sys.htp.p(''Content-length: '' || sys.dbms_lob.getlength(v_blob));',
+'        sys.htp.p(''Content-Disposition: attachment; filename="'' || NVL(v_filename, ''documento.pdf'') || ''"'');',
+'        sys.owa_util.http_header_close;',
+'        sys.wpg_docload.download_file(v_blob);',
+'        apex_application.stop_apex_engine;',
+'    ELSIF v_url IS NOT NULL THEN',
+'        apex_util.redirect_url(p_url => v_url);',
+'    END IF;',
+'END;'))
+,p_process_clob_language=>'PLSQL'
+,p_error_display_location=>'INLINE_IN_NOTIFICATION'
+,p_process_when_button_id=>wwv_flow_imp.id(25417061165808483413)
+,p_internal_uid=>25417061257736483414
+,p_created_on=>wwv_flow_imp.dz('20261218153817Z')
+,p_updated_on=>wwv_flow_imp.dz('20261218153817Z')
+,p_created_by=>'DIEGODELGADOP09@GMAIL.COM'
+,p_updated_by=>'DIEGODELGADOP09@GMAIL.COM'
 );
 wwv_flow_imp_page.create_page_process(
  p_id=>wwv_flow_imp.id(22370870593614219231)
@@ -20938,9 +21052,9 @@ wwv_flow_imp_page.create_page(
 ,p_protection_level=>'C'
 ,p_page_component_map=>'18'
 ,p_created_on=>wwv_flow_imp.dz('20261206161331Z')
-,p_last_updated_on=>wwv_flow_imp.dz('20261206203700Z')
+,p_last_updated_on=>wwv_flow_imp.dz('20261218151436Z')
 ,p_created_by=>'DANIELTR@CORREO.UGR.ES'
-,p_last_updated_by=>'ADMIN@DOCUGEST.COM'
+,p_last_updated_by=>'DIEGODELGADOP09@GMAIL.COM'
 );
 wwv_flow_imp_page.create_page_plug(
  p_id=>wwv_flow_imp.id(21100620039758903135)
@@ -20961,6 +21075,318 @@ wwv_flow_imp_page.create_page_plug(
 ,p_updated_by=>'DANIELTR@CORREO.UGR.ES'
 );
 wwv_flow_imp_page.create_page_plug(
+ p_id=>wwv_flow_imp.id(17869108813833432643)
+,p_plug_name=>'Permisos por Tipo y Rol'
+,p_static_id=>'nuevo'
+,p_title=>'Permisos por Tipo y Rol'
+,p_region_template_options=>'#DEFAULT#:t-IRR-region--hideHeader js-addHiddenHeadingRoleDesc'
+,p_plug_template=>2103954283454391425
+,p_plug_display_sequence=>20
+,p_plug_item_display_point=>'ABOVE'
+,p_query_type=>'TABLE'
+,p_query_table=>'TIPODOC_PERMISO'
+,p_include_rowid_column=>true
+,p_plug_source_type=>'NATIVE_IG'
+,p_prn_units=>'MILLIMETERS'
+,p_prn_paper_size=>'A4'
+,p_prn_width=>297
+,p_prn_height=>210
+,p_prn_orientation=>'HORIZONTAL'
+,p_prn_page_header=>'Permisos por Tipo y Rol'
+,p_prn_page_header_font_color=>'#000000'
+,p_prn_page_header_font_family=>'Helvetica'
+,p_prn_page_header_font_weight=>'normal'
+,p_prn_page_header_font_size=>'12'
+,p_prn_page_footer_font_color=>'#000000'
+,p_prn_page_footer_font_family=>'Helvetica'
+,p_prn_page_footer_font_weight=>'normal'
+,p_prn_page_footer_font_size=>'12'
+,p_prn_header_bg_color=>'#EEEEEE'
+,p_prn_header_font_color=>'#000000'
+,p_prn_header_font_family=>'Helvetica'
+,p_prn_header_font_weight=>'bold'
+,p_prn_header_font_size=>'10'
+,p_prn_body_bg_color=>'#FFFFFF'
+,p_prn_body_font_color=>'#000000'
+,p_prn_body_font_family=>'Helvetica'
+,p_prn_body_font_weight=>'normal'
+,p_prn_body_font_size=>'10'
+,p_prn_border_width=>.5
+,p_prn_page_header_alignment=>'CENTER'
+,p_prn_page_footer_alignment=>'CENTER'
+,p_prn_border_color=>'#666666'
+,p_created_on=>wwv_flow_imp.dz('20261218150840Z')
+,p_updated_on=>wwv_flow_imp.dz('20261218151436Z')
+,p_created_by=>'DIEGODELGADOP09@GMAIL.COM'
+,p_updated_by=>'DIEGODELGADOP09@GMAIL.COM'
+);
+wwv_flow_imp_page.create_region_column(
+ p_id=>wwv_flow_imp.id(17869109560618432650)
+,p_name=>'APEX$ROW_ACTION'
+,p_session_state_data_type=>'VARCHAR2'
+,p_item_type=>'NATIVE_ROW_ACTION'
+,p_display_sequence=>20
+,p_updated_on=>wwv_flow_imp.dz('20261218150840Z')
+,p_updated_by=>'DIEGODELGADOP09@GMAIL.COM'
+);
+wwv_flow_imp_page.create_region_column(
+ p_id=>wwv_flow_imp.id(25417059943164483401)
+,p_name=>'APEX$ROW_SELECTOR'
+,p_session_state_data_type=>'VARCHAR2'
+,p_item_type=>'NATIVE_ROW_SELECTOR'
+,p_display_sequence=>10
+,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(
+  'enable_multi_select', 'Y',
+  'hide_control', 'N',
+  'show_select_all', 'Y')).to_clob
+,p_updated_on=>wwv_flow_imp.dz('20261218150840Z')
+,p_updated_by=>'DIEGODELGADOP09@GMAIL.COM'
+);
+wwv_flow_imp_page.create_region_column(
+ p_id=>wwv_flow_imp.id(17869109041064432645)
+,p_name=>'CODIGO_TIPO'
+,p_source_type=>'DB_COLUMN'
+,p_source_expression=>'CODIGO_TIPO'
+,p_data_type=>'NUMBER'
+,p_session_state_data_type=>'VARCHAR2'
+,p_is_query_only=>false
+,p_item_type=>'NATIVE_SELECT_LIST'
+,p_heading_alignment=>'LEFT'
+,p_display_sequence=>30
+,p_value_alignment=>'LEFT'
+,p_is_required=>true
+,p_lov_type=>'SQL_QUERY'
+,p_lov_source=>wwv_flow_string.join(wwv_flow_t_varchar2(
+'SELECT nombre_tipo AS d, codigo_tipo AS r FROM tipodoc ORDER BY nombre_tipo',
+''))
+,p_lov_display_extra=>true
+,p_lov_display_null=>true
+,p_enable_filter=>true
+,p_filter_operators=>'C:S:CASE_INSENSITIVE:REGEXP'
+,p_filter_text_case=>'MIXED'
+,p_filter_exact_match=>true
+,p_filter_lov_type=>'LOV'
+,p_use_as_row_header=>false
+,p_enable_sort_group=>true
+,p_enable_control_break=>true
+,p_enable_hide=>true
+,p_is_primary_key=>false
+,p_duplicate_value=>true
+,p_include_in_export=>false
+,p_updated_on=>wwv_flow_imp.dz('20261218151040Z')
+,p_updated_by=>'DIEGODELGADOP09@GMAIL.COM'
+);
+wwv_flow_imp_page.create_region_column(
+ p_id=>wwv_flow_imp.id(17869109220847432647)
+,p_name=>'PUEDE_ESCRIBIR'
+,p_source_type=>'DB_COLUMN'
+,p_source_expression=>'PUEDE_ESCRIBIR'
+,p_data_type=>'VARCHAR2'
+,p_session_state_data_type=>'VARCHAR2'
+,p_is_query_only=>false
+,p_item_type=>'NATIVE_SELECT_LIST'
+,p_heading=>'Puede Escribir'
+,p_heading_alignment=>'LEFT'
+,p_display_sequence=>50
+,p_value_alignment=>'LEFT'
+,p_is_required=>true
+,p_lov_type=>'STATIC'
+,p_lov_source=>unistr('STATIC:S\00ED;S,No;N')
+,p_lov_display_extra=>true
+,p_lov_display_null=>true
+,p_enable_filter=>true
+,p_filter_operators=>'C:S:CASE_INSENSITIVE:REGEXP'
+,p_filter_text_case=>'MIXED'
+,p_filter_exact_match=>true
+,p_filter_lov_type=>'LOV'
+,p_use_as_row_header=>false
+,p_enable_sort_group=>true
+,p_enable_control_break=>true
+,p_enable_hide=>true
+,p_is_primary_key=>false
+,p_duplicate_value=>true
+,p_include_in_export=>true
+,p_updated_on=>wwv_flow_imp.dz('20261218151343Z')
+,p_updated_by=>'DIEGODELGADOP09@GMAIL.COM'
+);
+wwv_flow_imp_page.create_region_column(
+ p_id=>wwv_flow_imp.id(17869109395652432648)
+,p_name=>'PUEDE_VISUALIZAR'
+,p_source_type=>'DB_COLUMN'
+,p_source_expression=>'PUEDE_VISUALIZAR'
+,p_data_type=>'VARCHAR2'
+,p_session_state_data_type=>'VARCHAR2'
+,p_is_query_only=>false
+,p_item_type=>'NATIVE_SELECT_LIST'
+,p_heading=>'Puede Visualizar'
+,p_heading_alignment=>'LEFT'
+,p_display_sequence=>60
+,p_value_alignment=>'LEFT'
+,p_is_required=>true
+,p_lov_type=>'STATIC'
+,p_lov_source=>unistr('STATIC:S\00ED;S,No;N')
+,p_lov_display_extra=>true
+,p_lov_display_null=>true
+,p_enable_filter=>true
+,p_filter_operators=>'C:S:CASE_INSENSITIVE:REGEXP'
+,p_filter_text_case=>'MIXED'
+,p_filter_exact_match=>true
+,p_filter_lov_type=>'LOV'
+,p_use_as_row_header=>false
+,p_enable_sort_group=>true
+,p_enable_control_break=>true
+,p_enable_hide=>true
+,p_is_primary_key=>false
+,p_duplicate_value=>true
+,p_include_in_export=>true
+,p_updated_on=>wwv_flow_imp.dz('20261218151436Z')
+,p_updated_by=>'DIEGODELGADOP09@GMAIL.COM'
+);
+wwv_flow_imp_page.create_region_column(
+ p_id=>wwv_flow_imp.id(17869109166695432646)
+,p_name=>'ROL'
+,p_source_type=>'DB_COLUMN'
+,p_source_expression=>'ROL'
+,p_data_type=>'VARCHAR2'
+,p_session_state_data_type=>'VARCHAR2'
+,p_is_query_only=>false
+,p_item_type=>'NATIVE_SELECT_LIST'
+,p_heading_alignment=>'LEFT'
+,p_display_sequence=>40
+,p_value_alignment=>'LEFT'
+,p_is_required=>true
+,p_lov_type=>'STATIC'
+,p_lov_source=>'STATIC:Administrador;Administrador,Creador;Creador,Revisor;Revisor,Lector;Lector'
+,p_lov_display_extra=>true
+,p_lov_display_null=>true
+,p_enable_filter=>true
+,p_filter_operators=>'C:S:CASE_INSENSITIVE:REGEXP'
+,p_filter_text_case=>'MIXED'
+,p_filter_exact_match=>true
+,p_filter_lov_type=>'LOV'
+,p_use_as_row_header=>false
+,p_enable_sort_group=>true
+,p_enable_control_break=>true
+,p_enable_hide=>true
+,p_is_primary_key=>false
+,p_duplicate_value=>true
+,p_include_in_export=>false
+,p_updated_on=>wwv_flow_imp.dz('20261218151208Z')
+,p_updated_by=>'DIEGODELGADOP09@GMAIL.COM'
+);
+wwv_flow_imp_page.create_region_column(
+ p_id=>wwv_flow_imp.id(17869109417753432649)
+,p_name=>'ROWID'
+,p_source_type=>'DB_COLUMN'
+,p_source_expression=>'ROWID'
+,p_data_type=>'ROWID'
+,p_session_state_data_type=>'VARCHAR2'
+,p_item_type=>'NATIVE_HIDDEN'
+,p_display_sequence=>70
+,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(
+  'value_protected', 'Y')).to_clob
+,p_use_as_row_header=>false
+,p_is_primary_key=>true
+,p_include_in_export=>false
+,p_updated_on=>wwv_flow_imp.dz('20261218150840Z')
+,p_updated_by=>'DIEGODELGADOP09@GMAIL.COM'
+);
+wwv_flow_imp_page.create_interactive_grid(
+ p_id=>wwv_flow_imp.id(17869108961086432644)
+,p_internal_uid=>17869108961086432644
+,p_is_editable=>true
+,p_edit_operations=>'i:u:d'
+,p_lost_update_check_type=>'VALUES'
+,p_add_row_if_empty=>true
+,p_lazy_loading=>false
+,p_requires_filter=>false
+,p_select_first_row=>true
+,p_fixed_row_height=>true
+,p_pagination_type=>'SCROLL'
+,p_show_total_row_count=>true
+,p_show_toolbar=>true
+,p_enable_save_public_report=>false
+,p_enable_subscriptions=>true
+,p_enable_flashback=>true
+,p_define_chart_view=>true
+,p_enable_download=>true
+,p_download_formats=>'CSV:HTML:XLSX:PDF'
+,p_enable_mail_download=>true
+,p_fixed_header=>'PAGE'
+,p_show_icon_view=>false
+,p_show_detail_view=>false
+,p_updated_on=>wwv_flow_imp.dz('20261218150840Z')
+,p_updated_by=>'DIEGODELGADOP09@GMAIL.COM'
+);
+wwv_flow_imp_page.create_ig_report(
+ p_id=>wwv_flow_imp.id(25417673058695499374)
+,p_interactive_grid_id=>wwv_flow_imp.id(17869108961086432644)
+,p_static_id=>'primary'
+,p_type=>'PRIMARY'
+,p_default_view=>'GRID'
+,p_show_row_number=>false
+,p_settings_area_expanded=>true
+,p_updated_on=>wwv_flow_imp.dz('20261218150840Z')
+,p_updated_by=>'DIEGODELGADOP09@GMAIL.COM'
+);
+wwv_flow_imp_page.create_ig_report_view(
+ p_id=>wwv_flow_imp.id(25417673109635499374)
+,p_report_id=>wwv_flow_imp.id(25417673058695499374)
+,p_view_type=>'GRID'
+,p_stretch_columns=>true
+,p_srv_exclude_null_values=>false
+,p_srv_only_display_columns=>true
+,p_edit_mode=>false
+);
+wwv_flow_imp_page.create_ig_report_column(
+ p_id=>wwv_flow_imp.id(25417674253931499385)
+,p_view_id=>wwv_flow_imp.id(25417673109635499374)
+,p_display_seq=>1
+,p_column_id=>wwv_flow_imp.id(17869109041064432645)
+,p_is_visible=>true
+,p_is_frozen=>false
+);
+wwv_flow_imp_page.create_ig_report_column(
+ p_id=>wwv_flow_imp.id(25417675174096499389)
+,p_view_id=>wwv_flow_imp.id(25417673109635499374)
+,p_display_seq=>2
+,p_column_id=>wwv_flow_imp.id(17869109166695432646)
+,p_is_visible=>true
+,p_is_frozen=>false
+);
+wwv_flow_imp_page.create_ig_report_column(
+ p_id=>wwv_flow_imp.id(25417676067077499392)
+,p_view_id=>wwv_flow_imp.id(25417673109635499374)
+,p_display_seq=>3
+,p_column_id=>wwv_flow_imp.id(17869109220847432647)
+,p_is_visible=>true
+,p_is_frozen=>false
+);
+wwv_flow_imp_page.create_ig_report_column(
+ p_id=>wwv_flow_imp.id(25417676949426499393)
+,p_view_id=>wwv_flow_imp.id(25417673109635499374)
+,p_display_seq=>4
+,p_column_id=>wwv_flow_imp.id(17869109395652432648)
+,p_is_visible=>true
+,p_is_frozen=>false
+);
+wwv_flow_imp_page.create_ig_report_column(
+ p_id=>wwv_flow_imp.id(25417677812603499395)
+,p_view_id=>wwv_flow_imp.id(25417673109635499374)
+,p_display_seq=>5
+,p_column_id=>wwv_flow_imp.id(17869109417753432649)
+,p_is_visible=>true
+,p_is_frozen=>false
+);
+wwv_flow_imp_page.create_ig_report_column(
+ p_id=>wwv_flow_imp.id(25417678708208499397)
+,p_view_id=>wwv_flow_imp.id(25417673109635499374)
+,p_display_seq=>0
+,p_column_id=>wwv_flow_imp.id(17869109560618432650)
+,p_is_visible=>true
+,p_is_frozen=>false
+);
+wwv_flow_imp_page.create_page_plug(
  p_id=>wwv_flow_imp.id(21100615473064903122)
 ,p_plug_name=>'Tipos de Documento y Permisos'
 ,p_static_id=>'tipos-de-documento-y-permisos'
@@ -20968,9 +21394,20 @@ wwv_flow_imp_page.create_page_plug(
 ,p_plug_template=>2103954283454391425
 ,p_plug_display_sequence=>10
 ,p_plug_item_display_point=>'ABOVE'
-,p_query_type=>'TABLE'
-,p_query_table=>'TIPODOC'
-,p_include_rowid_column=>false
+,p_query_type=>'SQL'
+,p_plug_source=>wwv_flow_string.join(wwv_flow_t_varchar2(
+'SELECT t.codigo_tipo,',
+'       t.nombre_tipo,',
+'       (SELECT LISTAGG(tp.rol, '', '') WITHIN GROUP (ORDER BY tp.rol)',
+'          FROM tipodoc_permiso tp',
+'         WHERE tp.codigo_tipo = t.codigo_tipo',
+'           AND tp.puede_escribir = ''S'') AS permisos_escritura,',
+'       (SELECT LISTAGG(tp.rol, '', '') WITHIN GROUP (ORDER BY tp.rol)',
+'          FROM tipodoc_permiso tp',
+'         WHERE tp.codigo_tipo = t.codigo_tipo',
+'           AND tp.puede_visualizar = ''S'') AS permisos_visualizacion',
+'  FROM tipodoc t',
+''))
 ,p_plug_source_type=>'NATIVE_IR'
 ,p_prn_content_disposition=>'ATTACHMENT'
 ,p_prn_units=>'INCHES'
@@ -21002,9 +21439,9 @@ wwv_flow_imp_page.create_page_plug(
 ,p_prn_border_color=>'#666666'
 ,p_ai_enabled=>false
 ,p_created_on=>wwv_flow_imp.dz('20261206161334Z')
-,p_updated_on=>wwv_flow_imp.dz('20261206203700Z')
+,p_updated_on=>wwv_flow_imp.dz('20261218150504Z')
 ,p_created_by=>'DANIELTR@CORREO.UGR.ES'
-,p_updated_by=>'ADMIN@DOCUGEST.COM'
+,p_updated_by=>'DIEGODELGADOP09@GMAIL.COM'
 );
 wwv_flow_imp_page.create_worksheet(
  p_id=>wwv_flow_imp.id(21100615501294903122)
@@ -21022,9 +21459,9 @@ wwv_flow_imp_page.create_worksheet(
 ,p_detail_link_text=>'<span role="img" aria-label="Edit" class="fa fa-edit" title="Edit"></span>'
 ,p_internal_uid=>21100615501294903122
 ,p_created_on=>wwv_flow_imp.dz('20261206161334Z')
-,p_updated_on=>wwv_flow_imp.dz('20261206203700Z')
+,p_updated_on=>wwv_flow_imp.dz('20261218150504Z')
 ,p_created_by=>'DANIELTR@CORREO.UGR.ES'
-,p_updated_by=>'ADMIN@DOCUGEST.COM'
+,p_updated_by=>'DIEGODELGADOP09@GMAIL.COM'
 );
 wwv_flow_imp_page.create_worksheet_column(
  p_id=>wwv_flow_imp.id(21100616727298903127)
@@ -21056,34 +21493,34 @@ wwv_flow_imp_page.create_worksheet_column(
 ,p_updated_by=>'DANIELTR@CORREO.UGR.ES'
 );
 wwv_flow_imp_page.create_worksheet_column(
- p_id=>wwv_flow_imp.id(21100617550093903131)
+ p_id=>wwv_flow_imp.id(17869108662405432641)
 ,p_db_column_name=>'PERMISOS_ESCRITURA'
-,p_display_order=>3
-,p_column_identifier=>'C'
+,p_display_order=>12
+,p_column_identifier=>'E'
 ,p_column_label=>'Permisos Escritura'
 ,p_column_type=>'STRING'
 ,p_heading_alignment=>'LEFT'
 ,p_use_as_row_header=>'N'
 ,p_available_clientside=>'N'
-,p_created_on=>wwv_flow_imp.dz('20261206161334Z')
-,p_updated_on=>wwv_flow_imp.dz('20261206161334Z')
-,p_created_by=>'DANIELTR@CORREO.UGR.ES'
-,p_updated_by=>'DANIELTR@CORREO.UGR.ES'
+,p_created_on=>wwv_flow_imp.dz('20261218150504Z')
+,p_updated_on=>wwv_flow_imp.dz('20261218150504Z')
+,p_created_by=>'DIEGODELGADOP09@GMAIL.COM'
+,p_updated_by=>'DIEGODELGADOP09@GMAIL.COM'
 );
 wwv_flow_imp_page.create_worksheet_column(
- p_id=>wwv_flow_imp.id(21100617968027903132)
+ p_id=>wwv_flow_imp.id(17869108767001432642)
 ,p_db_column_name=>'PERMISOS_VISUALIZACION'
-,p_display_order=>4
-,p_column_identifier=>'D'
+,p_display_order=>22
+,p_column_identifier=>'F'
 ,p_column_label=>'Permisos Visualizacion'
 ,p_column_type=>'STRING'
 ,p_heading_alignment=>'LEFT'
 ,p_use_as_row_header=>'N'
 ,p_available_clientside=>'N'
-,p_created_on=>wwv_flow_imp.dz('20261206161334Z')
-,p_updated_on=>wwv_flow_imp.dz('20261206161334Z')
-,p_created_by=>'DANIELTR@CORREO.UGR.ES'
-,p_updated_by=>'DANIELTR@CORREO.UGR.ES'
+,p_created_on=>wwv_flow_imp.dz('20261218150504Z')
+,p_updated_on=>wwv_flow_imp.dz('20261218150504Z')
+,p_created_by=>'DIEGODELGADOP09@GMAIL.COM'
+,p_updated_by=>'DIEGODELGADOP09@GMAIL.COM'
 );
 wwv_flow_imp_page.create_worksheet_rpt(
  p_id=>wwv_flow_imp.id(21178312552615789395)
@@ -21092,11 +21529,11 @@ wwv_flow_imp_page.create_worksheet_rpt(
 ,p_report_alias=>'primary'
 ,p_status=>'PUBLIC'
 ,p_is_default=>'Y'
-,p_report_columns=>'CODIGO_TIPO:NOMBRE_TIPO:PERMISOS_ESCRITURA:PERMISOS_VISUALIZACION'
+,p_report_columns=>'CODIGO_TIPO:NOMBRE_TIPO'
 ,p_created_on=>wwv_flow_imp.dz('20261206203700Z')
-,p_updated_on=>wwv_flow_imp.dz('20261206203700Z')
+,p_updated_on=>wwv_flow_imp.dz('20261218150504Z')
 ,p_created_by=>'ADMIN@DOCUGEST.COM'
-,p_updated_by=>'ADMIN@DOCUGEST.COM'
+,p_updated_by=>'DIEGODELGADOP09@GMAIL.COM'
 );
 wwv_flow_imp_page.create_page_button(
  p_id=>wwv_flow_imp.id(21100618355163903133)
@@ -21148,6 +21585,26 @@ wwv_flow_imp_page.create_page_da_action(
 ,p_updated_on=>wwv_flow_imp.dz('20261206161334Z')
 ,p_created_by=>'DANIELTR@CORREO.UGR.ES'
 ,p_updated_by=>'DANIELTR@CORREO.UGR.ES'
+);
+wwv_flow_imp_page.create_page_process(
+ p_id=>wwv_flow_imp.id(25417060046983483402)
+,p_process_sequence=>10
+,p_process_point=>'AFTER_SUBMIT'
+,p_region_id=>wwv_flow_imp.id(17869108813833432643)
+,p_process_type=>'NATIVE_IG_DML'
+,p_process_name=>unistr('Nuevo: Guardar Datos de Cuadr\00EDcula Interactiva')
+,p_static_id=>unistr('nuevo-guardar-datos-de-cuadr\00EDcula-interactiva')
+,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(
+  'lock_row', 'Y',
+  'prevent_lost_updates', 'Y',
+  'return_primary_keys_after_insert', 'Y',
+  'target_type', 'REGION_SOURCE')).to_clob
+,p_error_display_location=>'INLINE_IN_NOTIFICATION'
+,p_internal_uid=>25417060046983483402
+,p_created_on=>wwv_flow_imp.dz('20261218150840Z')
+,p_updated_on=>wwv_flow_imp.dz('20261218150840Z')
+,p_created_by=>'DIEGODELGADOP09@GMAIL.COM'
+,p_updated_by=>'DIEGODELGADOP09@GMAIL.COM'
 );
 end;
 /
@@ -21766,9 +22223,9 @@ wwv_flow_imp_page.create_page(
 ,p_protection_level=>'C'
 ,p_page_component_map=>'22'
 ,p_created_on=>wwv_flow_imp.dz('20261206225245Z')
-,p_last_updated_on=>wwv_flow_imp.dz('20261206225627Z')
+,p_last_updated_on=>wwv_flow_imp.dz('20261218150321Z')
 ,p_created_by=>'DANIELTR@CORREO.UGR.ES'
-,p_last_updated_by=>'DANIELTR@CORREO.UGR.ES'
+,p_last_updated_by=>'DIEGODELGADOP09@GMAIL.COM'
 );
 wwv_flow_imp_page.create_page_plug(
  p_id=>wwv_flow_imp.id(21207912197060298224)
@@ -21966,18 +22423,24 @@ wwv_flow_imp_page.create_report_region(
 '  LEFT JOIN TIPODOC t ON d.CODIGO_TIPO = t.CODIGO_TIPO',
 ' WHERE d.ESTADO_DOC = ''Publicado''',
 '   AND (',
-'       t.PERMISOS_VISUALIZACION IS NULL',
-'       OR INSTR('':'' || UPPER(t.PERMISOS_VISUALIZACION) || '':'', '':GLOBAL:'') > 0',
+'       d.CODIGO_TIPO IS NULL',
 '       OR EXISTS (',
 '           SELECT 1',
 '             FROM EMPLEADO emp',
 '            WHERE UPPER(emp.CORREO) = UPPER(:APP_USER)',
 '              AND (',
 '                  UPPER(emp.ROL) = ''ADMINISTRADOR''',
-'                  OR INSTR('':'' || UPPER(REPLACE(t.PERMISOS_VISUALIZACION, '','', '':'')) || '':'', '':'' || UPPER(emp.ROL) || '':'') > 0',
+'                  OR EXISTS (',
+'                      SELECT 1',
+'                        FROM TIPODOC_PERMISO tp',
+'                       WHERE tp.CODIGO_TIPO = d.CODIGO_TIPO',
+'                         AND UPPER(tp.ROL) = UPPER(emp.ROL)',
+'                         AND tp.PUEDE_VISUALIZAR = ''S''',
+'                  )',
 '              )',
 '       )',
-'   )'))
+'   )',
+''))
 ,p_ajax_enabled=>'Y'
 ,p_lazy_loading=>false
 ,p_query_row_template=>2542081983073888486
@@ -21992,9 +22455,9 @@ wwv_flow_imp_page.create_report_region(
 ,p_sort_null=>'L'
 ,p_plug_query_strip_html=>'N'
 ,p_created_on=>wwv_flow_imp.dz('20261206225248Z')
-,p_updated_on=>wwv_flow_imp.dz('20261206225627Z')
+,p_updated_on=>wwv_flow_imp.dz('20261218150321Z')
 ,p_created_by=>'DANIELTR@CORREO.UGR.ES'
-,p_updated_by=>'DANIELTR@CORREO.UGR.ES'
+,p_updated_by=>'DIEGODELGADOP09@GMAIL.COM'
 );
 wwv_flow_imp_page.create_report_columns(
  p_id=>wwv_flow_imp.id(21207917734427298588)
@@ -22133,7 +22596,7 @@ wwv_flow_imp_page.create_page(
 ,p_protection_level=>'C'
 ,p_page_component_map=>'02'
 ,p_created_on=>wwv_flow_imp.dz('20261206161328Z')
-,p_last_updated_on=>wwv_flow_imp.dz('20261207120315Z')
+,p_last_updated_on=>wwv_flow_imp.dz('20261218150417Z')
 ,p_created_by=>'DANIELTR@CORREO.UGR.ES'
 ,p_last_updated_by=>'DIEGODELGADOP09@GMAIL.COM'
 );
@@ -22311,56 +22774,6 @@ wwv_flow_imp_page.create_page_item(
 ,p_updated_on=>wwv_flow_imp.dz('20261206161330Z')
 ,p_created_by=>'DANIELTR@CORREO.UGR.ES'
 ,p_updated_by=>'DANIELTR@CORREO.UGR.ES'
-);
-wwv_flow_imp_page.create_page_item(
- p_id=>wwv_flow_imp.id(21100608418256902786)
-,p_name=>'P44_PERMISOS_ESCRITURA'
-,p_source_data_type=>'VARCHAR2'
-,p_item_sequence=>30
-,p_item_plug_id=>wwv_flow_imp.id(21100607346900902784)
-,p_item_source_plug_id=>wwv_flow_imp.id(21100607346900902784)
-,p_prompt=>'Permisos Escritura'
-,p_source=>'PERMISOS_ESCRITURA'
-,p_display_as=>'NATIVE_CHECKBOX'
-,p_lov=>'STATIC:Administrador;Administrador,Creador;Creador,Revisor;Revisor,Lector;Lector,Becario;Becario'
-,p_field_template=>1612549789555753698
-,p_item_template_options=>'#DEFAULT#'
-,p_is_persistent=>'N'
-,p_lov_display_extra=>'YES'
-,p_protection_level=>'S'
-,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(
-  'number_of_columns', '1')).to_clob
-,p_multi_value_type=>'SEPARATED'
-,p_multi_value_separator=>','
-,p_created_on=>wwv_flow_imp.dz('20261206161330Z')
-,p_updated_on=>wwv_flow_imp.dz('20261207120305Z')
-,p_created_by=>'DANIELTR@CORREO.UGR.ES'
-,p_updated_by=>'DIEGODELGADOP09@GMAIL.COM'
-);
-wwv_flow_imp_page.create_page_item(
- p_id=>wwv_flow_imp.id(21100608810478902786)
-,p_name=>'P44_PERMISOS_VISUALIZACION'
-,p_source_data_type=>'VARCHAR2'
-,p_is_required=>true
-,p_item_sequence=>40
-,p_item_plug_id=>wwv_flow_imp.id(21100607346900902784)
-,p_item_source_plug_id=>wwv_flow_imp.id(21100607346900902784)
-,p_prompt=>'Permisos Visualizacion'
-,p_source=>'PERMISOS_VISUALIZACION'
-,p_display_as=>'NATIVE_CHECKBOX'
-,p_lov=>'STATIC:Administrador;Administrador,Creador;Creador,Revisor;Revisor,Lector;Lector,Becario;Becario,Global;Global'
-,p_field_template=>1612549789555753698
-,p_item_template_options=>'#DEFAULT#'
-,p_is_persistent=>'N'
-,p_lov_display_extra=>'YES'
-,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(
-  'number_of_columns', '1')).to_clob
-,p_multi_value_type=>'SEPARATED'
-,p_multi_value_separator=>','
-,p_created_on=>wwv_flow_imp.dz('20261206161330Z')
-,p_updated_on=>wwv_flow_imp.dz('20261207120315Z')
-,p_created_by=>'DANIELTR@CORREO.UGR.ES'
-,p_updated_by=>'DIEGODELGADOP09@GMAIL.COM'
 );
 wwv_flow_imp_page.create_page_process(
  p_id=>wwv_flow_imp.id(21100613734354902822)

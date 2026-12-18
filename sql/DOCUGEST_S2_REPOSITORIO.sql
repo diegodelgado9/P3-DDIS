@@ -2,24 +2,27 @@
 -- 1. DISPARADORES DEL SUBSISTEMA 2 (REPOSITORIO Y VERSIONES)
 -- ============================================================
 
--- Impide crear un documento si el rol del autor no tiene permiso de escritura en ese TIPODOC
+-- Impide crear un documento si el rol del autor no tiene permiso de escritura en ese TIPODOC (FNBC)
 CREATE OR REPLACE TRIGGER trg_validar_escritura_doc
 BEFORE INSERT ON documento
 FOR EACH ROW
 DECLARE
-    v_rol      empleado.rol%TYPE;
-    v_permisos tipodoc.permisos_escritura%TYPE;
+    v_rol            empleado.rol%TYPE;
+    v_puede_escribir NUMBER;
 BEGIN
     SELECT rol INTO v_rol
       FROM empleado
      WHERE dni = :NEW.dni_autor;
 
     IF :NEW.codigo_tipo IS NOT NULL THEN
-        SELECT permisos_escritura INTO v_permisos
-          FROM tipodoc
-         WHERE codigo_tipo = :NEW.codigo_tipo;
+        SELECT COUNT(*)
+          INTO v_puede_escribir
+          FROM tipodoc_permiso
+         WHERE codigo_tipo = :NEW.codigo_tipo
+           AND rol = v_rol
+           AND puede_escribir = 'S';
 
-        IF INSTR(',' || REPLACE(v_permisos, ' ', '') || ',', ',' || v_rol || ',') = 0 THEN
+        IF v_puede_escribir = 0 THEN
             RAISE_APPLICATION_ERROR(-20004, 'Tu rol (' || v_rol || ') no tiene permisos de escritura para este tipo de documento.');
         END IF;
     END IF;
@@ -210,3 +213,4 @@ CREATE OR REPLACE PACKAGE BODY pkg_repositorio AS
 
 END pkg_repositorio;
 /
+

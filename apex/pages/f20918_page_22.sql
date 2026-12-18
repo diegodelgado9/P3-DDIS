@@ -33,7 +33,7 @@ prompt APPLICATION 20918 - DocuGuest
 -- Application Export:
 --   Application:     20918
 --   Name:            DocuGuest
---   Exported By:     ADRIIJMNZ08@GMAIL.COM
+--   Exported By:     DIEGODELGADOP09@GMAIL.COM
 --   Flashback:       0
 --   Export Type:     Page Export
 --   Manifest
@@ -193,7 +193,24 @@ wwv_flow_imp_page.create_report_region(
 '       c.nombre_cat AS categoria,',
 '       t.nombre_tipo AS tipo,',
 '       e.nombre || '' '' || e.apellidos AS autor,',
-'       d.fecha_subida,',
+'       TO_CHAR(',
+'           FROM_TZ(CAST(d.fecha_subida AS TIMESTAMP), ''UTC'') AT TIME ZONE ''Europe/Madrid'',',
+'           ''DD/MM/YYYY HH24:MI''',
+'       ) AS fecha_subida,',
+'       TO_CHAR(',
+'           FROM_TZ(',
+'               CAST(',
+'                   NVL(',
+'                       (SELECT MAX(v.fecha_version)',
+'                          FROM version v',
+'                         WHERE v.codigo_doc = d.codigo_doc),',
+'                       d.fecha_subida',
+'                   ) AS TIMESTAMP',
+'               ),',
+'               ''UTC''',
+'           ) AT TIME ZONE ''Europe/Madrid'',',
+'           ''DD/MM/YYYY HH24:MI''',
+'       ) AS ultima_actualizacion,',
 '       (SELECT LISTAGG(de.nombre_etiqueta, '', '') WITHIN GROUP (ORDER BY de.nombre_etiqueta)',
 '          FROM documento_etiqueta de',
 '         WHERE de.codigo_doc = d.codigo_doc) AS etiquetas',
@@ -201,7 +218,8 @@ wwv_flow_imp_page.create_report_region(
 '  LEFT JOIN categoria c ON c.codigo_cat = d.codigo_cat',
 '  LEFT JOIN tipodoc t   ON t.codigo_tipo = d.codigo_tipo',
 '  JOIN empleado e       ON e.dni = d.dni_autor',
-' WHERE d.codigo_doc = :P22_CODIGO_DOC'))
+' WHERE d.codigo_doc = :P22_CODIGO_DOC',
+''))
 ,p_ajax_enabled=>'Y'
 ,p_lazy_loading=>false
 ,p_query_row_template=>2542081983073888486
@@ -260,7 +278,7 @@ wwv_flow_imp_page.create_report_columns(
 );
 wwv_flow_imp_page.create_report_columns(
  p_id=>wwv_flow_imp.id(21154051469712355914)
-,p_query_column_id=>8
+,p_query_column_id=>9
 ,p_column_alias=>'ETIQUETAS'
 ,p_column_display_sequence=>80
 ,p_column_heading=>'Etiquetas'
@@ -297,6 +315,17 @@ wwv_flow_imp_page.create_report_columns(
 ,p_column_alias=>'TITULO'
 ,p_column_display_sequence=>20
 ,p_column_heading=>'Titulo'
+,p_heading_alignment=>'LEFT'
+,p_disable_sort_column=>'N'
+,p_derived_column=>'N'
+,p_include_in_export=>'Y'
+);
+wwv_flow_imp_page.create_report_columns(
+ p_id=>wwv_flow_imp.id(25417061348541483415)
+,p_query_column_id=>8
+,p_column_alias=>'ULTIMA_ACTUALIZACION'
+,p_column_display_sequence=>90
+,p_column_heading=>'Ultima Actualizacion'
 ,p_heading_alignment=>'LEFT'
 ,p_disable_sort_column=>'N'
 ,p_derived_column=>'N'
@@ -630,6 +659,19 @@ wwv_flow_imp_page.create_page_da_action(
 ,p_action=>'NATIVE_REFRESH'
 ,p_affected_elements_type=>'REGION'
 ,p_affected_region_id=>wwv_flow_imp.id(21154051634145355916)
+,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(
+  'maintain_pagination', 'N')).to_clob
+);
+wwv_flow_imp_page.create_page_da_action(
+ p_id=>wwv_flow_imp.id(25417061478623483416)
+,p_event_id=>wwv_flow_imp.id(21154053807182355938)
+,p_event_result=>'TRUE'
+,p_action_sequence=>20
+,p_execute_on_page_init=>'N'
+,p_static_id=>'native-refresh_1'
+,p_action=>'NATIVE_REFRESH'
+,p_affected_elements_type=>'REGION'
+,p_affected_region_id=>wwv_flow_imp.id(21154050650985355906)
 ,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(
   'maintain_pagination', 'N')).to_clob
 );

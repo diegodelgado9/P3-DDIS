@@ -33,7 +33,7 @@ prompt APPLICATION 20918 - DocuGuest
 -- Application Export:
 --   Application:     20918
 --   Name:            DocuGuest
---   Exported By:     ADRIIJMNZ08@GMAIL.COM
+--   Exported By:     DIEGODELGADOP09@GMAIL.COM
 --   Flashback:       0
 --   Export Type:     Page Export
 --   Manifest
@@ -233,18 +233,24 @@ wwv_flow_imp_page.create_report_region(
 '  LEFT JOIN TIPODOC t ON d.CODIGO_TIPO = t.CODIGO_TIPO',
 ' WHERE d.ESTADO_DOC = ''Publicado''',
 '   AND (',
-'       t.PERMISOS_VISUALIZACION IS NULL',
-'       OR INSTR('':'' || UPPER(t.PERMISOS_VISUALIZACION) || '':'', '':GLOBAL:'') > 0',
+'       d.CODIGO_TIPO IS NULL',
 '       OR EXISTS (',
 '           SELECT 1',
 '             FROM EMPLEADO emp',
 '            WHERE UPPER(emp.CORREO) = UPPER(:APP_USER)',
 '              AND (',
 '                  UPPER(emp.ROL) = ''ADMINISTRADOR''',
-'                  OR INSTR('':'' || UPPER(REPLACE(t.PERMISOS_VISUALIZACION, '','', '':'')) || '':'', '':'' || UPPER(emp.ROL) || '':'') > 0',
+'                  OR EXISTS (',
+'                      SELECT 1',
+'                        FROM TIPODOC_PERMISO tp',
+'                       WHERE tp.CODIGO_TIPO = d.CODIGO_TIPO',
+'                         AND UPPER(tp.ROL) = UPPER(emp.ROL)',
+'                         AND tp.PUEDE_VISUALIZAR = ''S''',
+'                  )',
 '              )',
 '       )',
-'   )'))
+'   )',
+''))
 ,p_ajax_enabled=>'Y'
 ,p_lazy_loading=>false
 ,p_query_row_template=>2542081983073888486

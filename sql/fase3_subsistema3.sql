@@ -91,8 +91,7 @@ END pr_evaluar_documento;
 -- Pendiente -> Publicado (con revisor y decision 'Aprobado')
 -- Pendiente -> Rechazado (con revisor y decision 'Rechazado')
 -- cualquier estado -> Archivado (HU 2.4 y 5.4)
--- AVISO: confirmar con Adrián (P23) que subir nueva versión no cambia
--- ESTADO_DOC a un estado no permitido, p. ej. Publicado -> Borrador.
+-- Archivado -> cualquier estado (desarchivar desde Ficha de Documento)
 -- ---------------------------------------------------------------------
 CREATE OR REPLACE TRIGGER trg_transicion_estado_doc
 BEFORE UPDATE OF estado_doc ON documento
@@ -102,6 +101,8 @@ DECLARE
     v_ok BOOLEAN := FALSE;
 BEGIN
     IF :NEW.estado_doc = 'Archivado' THEN
+        v_ok := TRUE;
+    ELSIF :OLD.estado_doc = 'Archivado' THEN
         v_ok := TRUE;
     ELSIF :OLD.estado_doc IN ('Borrador', 'Rechazado') AND :NEW.estado_doc = 'Pendiente' THEN
         v_ok := TRUE;
@@ -117,19 +118,3 @@ BEGIN
     END IF;
 END;
 /
-
--- ---------------------------------------------------------------------
--- Pruebas para la defensa (ajusta los DNI/códigos a tus datos de prueba)
--- ---------------------------------------------------------------------
--- 1) Debe fallar (-20015): saltarse la revisión
---    UPDATE documento SET estado_doc = 'Publicado' WHERE codigo_doc = 'DOC001';
--- 2) Flujo correcto:
---    BEGIN pr_solicitar_revision('DOC001', '<dni_autor>'); END;
---    BEGIN pr_evaluar_documento('DOC001', '<dni_revisor>', 'Aprobado'); END;
--- 3) Debe fallar (-20002): rechazar sin motivo
---    BEGIN pr_evaluar_documento('DOC002', '<dni_revisor>', 'Rechazado', NULL); END;
--- 4) Debe fallar (-20001): evaluar con un Lector o Creador
---    BEGIN pr_evaluar_documento('DOC002', '<dni_lector>', 'Aprobado'); END;
--- 5) Debe fallar (-20003): comentar en un documento no Publicado
---    INSERT INTO comentario (codigo_doc, dni_autor, texto) VALUES ('DOC002', '<dni>', 'hola');
--- ROLLBACK;

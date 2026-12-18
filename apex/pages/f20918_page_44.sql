@@ -33,7 +33,7 @@ prompt APPLICATION 20918 - DocuGuest
 -- Application Export:
 --   Application:     20918
 --   Name:            DocuGuest
---   Exported By:     ADRIIJMNZ08@GMAIL.COM
+--   Exported By:     DIEGODELGADOP09@GMAIL.COM
 --   Flashback:       0
 --   Export Type:     Page Export
 --   Manifest
@@ -207,48 +207,6 @@ wwv_flow_imp_page.create_page_item(
   'submit_when_enter_pressed', 'N',
   'subtype', 'TEXT',
   'trim_spaces', 'BOTH')).to_clob
-);
-wwv_flow_imp_page.create_page_item(
- p_id=>wwv_flow_imp.id(21100608418256902786)
-,p_name=>'P44_PERMISOS_ESCRITURA'
-,p_source_data_type=>'VARCHAR2'
-,p_item_sequence=>30
-,p_item_plug_id=>wwv_flow_imp.id(21100607346900902784)
-,p_item_source_plug_id=>wwv_flow_imp.id(21100607346900902784)
-,p_prompt=>'Permisos Escritura'
-,p_source=>'PERMISOS_ESCRITURA'
-,p_display_as=>'NATIVE_CHECKBOX'
-,p_lov=>'STATIC:Administrador;Administrador,Creador;Creador,Revisor;Revisor,Lector;Lector,Becario;Becario'
-,p_field_template=>1612549789555753698
-,p_item_template_options=>'#DEFAULT#'
-,p_is_persistent=>'N'
-,p_lov_display_extra=>'YES'
-,p_protection_level=>'S'
-,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(
-  'number_of_columns', '1')).to_clob
-,p_multi_value_type=>'SEPARATED'
-,p_multi_value_separator=>','
-);
-wwv_flow_imp_page.create_page_item(
- p_id=>wwv_flow_imp.id(21100608810478902786)
-,p_name=>'P44_PERMISOS_VISUALIZACION'
-,p_source_data_type=>'VARCHAR2'
-,p_is_required=>true
-,p_item_sequence=>40
-,p_item_plug_id=>wwv_flow_imp.id(21100607346900902784)
-,p_item_source_plug_id=>wwv_flow_imp.id(21100607346900902784)
-,p_prompt=>'Permisos Visualizacion'
-,p_source=>'PERMISOS_VISUALIZACION'
-,p_display_as=>'NATIVE_CHECKBOX'
-,p_lov=>'STATIC:Administrador;Administrador,Creador;Creador,Revisor;Revisor,Lector;Lector,Becario;Becario,Global;Global'
-,p_field_template=>1612549789555753698
-,p_item_template_options=>'#DEFAULT#'
-,p_is_persistent=>'N'
-,p_lov_display_extra=>'YES'
-,p_attributes=>wwv_flow_t_plugin_attributes(wwv_flow_t_varchar2(
-  'number_of_columns', '1')).to_clob
-,p_multi_value_type=>'SEPARATED'
-,p_multi_value_separator=>','
 );
 wwv_flow_imp_page.create_page_process(
  p_id=>wwv_flow_imp.id(21100613734354902822)

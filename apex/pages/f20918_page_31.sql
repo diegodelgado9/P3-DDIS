@@ -33,7 +33,7 @@ prompt APPLICATION 20918 - DocuGuest
 -- Application Export:
 --   Application:     20918
 --   Name:            DocuGuest
---   Exported By:     ADRIIJMNZ08@GMAIL.COM
+--   Exported By:     DIEGODELGADOP09@GMAIL.COM
 --   Flashback:       0
 --   Export Type:     Page Export
 --   Manifest
@@ -60,6 +60,7 @@ wwv_flow_imp_page.create_page(
 ,p_alias=>'EVALUAR-DOCUMENTO'
 ,p_page_mode=>'MODAL'
 ,p_step_title=>'Evaluar Documento'
+,p_reload_on_submit=>'A'
 ,p_autocomplete_on_off=>'OFF'
 ,p_step_template=>2103835248774687739
 ,p_page_template_options=>'#DEFAULT#'
@@ -103,6 +104,20 @@ wwv_flow_imp_page.create_component_da_action(
 ,p_name=>'Cancelar'
 ,p_action=>'NATIVE_DIALOG_CANCEL'
 ,p_static_id=>'cancelar'
+);
+wwv_flow_imp_page.create_page_button(
+ p_id=>wwv_flow_imp.id(25417061165808483413)
+,p_button_sequence=>60
+,p_button_plug_id=>wwv_flow_imp.id(22370869633895219222)
+,p_button_name=>'DESCARGAR_REV'
+,p_static_id=>'descargar-rev'
+,p_show_as_disabled=>false
+,p_button_action=>'SUBMIT'
+,p_button_template_options=>'#DEFAULT#'
+,p_button_template_id=>4075790603270660137
+,p_button_image_alt=>'Descargar Archivo'
+,p_button_execute_validations=>'N'
+,p_grid_new_row=>'Y'
 );
 wwv_flow_imp_page.create_page_button(
  p_id=>wwv_flow_imp.id(22370870378025219229)
@@ -202,7 +217,7 @@ wwv_flow_imp_page.create_page_validation(
 );
 wwv_flow_imp_page.create_page_process(
  p_id=>wwv_flow_imp.id(22370870602784219232)
-,p_process_sequence=>20
+,p_process_sequence=>30
 ,p_process_point=>'AFTER_SUBMIT'
 ,p_process_type=>'NATIVE_CLOSE_WINDOW'
 ,p_process_name=>unistr('Cerrar di\00E1logo')
@@ -211,7 +226,47 @@ wwv_flow_imp_page.create_page_process(
   'show_success_messages', 'Y')).to_clob
 ,p_error_display_location=>'INLINE_IN_NOTIFICATION'
 ,p_process_when_button_id=>wwv_flow_imp.id(22370870378025219229)
+,p_process_when=>'DESCARGAR_REV'
+,p_process_when_type=>'REQUEST_NOT_IN_CONDITION'
 ,p_internal_uid=>22370870602784219232
+);
+wwv_flow_imp_page.create_page_process(
+ p_id=>wwv_flow_imp.id(25417061257736483414)
+,p_process_sequence=>5
+,p_process_point=>'AFTER_SUBMIT'
+,p_process_type=>'NATIVE_PLSQL'
+,p_process_name=>unistr('Descargar Archivo Revisi\00F3n')
+,p_static_id=>unistr('descargar-archivo-revisi\00F3n')
+,p_process_sql_clob=>wwv_flow_string.join(wwv_flow_t_varchar2(
+'DECLARE',
+'    v_blob     version.archivo_blob%TYPE;',
+'    v_filename version.nombre_archivo%TYPE;',
+'    v_mime     version.mime_type%TYPE;',
+'    v_url      version.archivo_url%TYPE;',
+'BEGIN',
+'    SELECT archivo_blob, nombre_archivo, mime_type, archivo_url',
+'      INTO v_blob, v_filename, v_mime, v_url',
+'      FROM version',
+'     WHERE codigo_doc = :P31_CODIGO_DOC',
+'     ORDER BY id_version DESC',
+'     FETCH FIRST 1 ROW ONLY;',
+'',
+'    IF v_blob IS NOT NULL THEN',
+'        sys.htp.init;',
+'        sys.owa_util.mime_header(NVL(v_mime, ''application/octet-stream''), FALSE);',
+'        sys.htp.p(''Content-length: '' || sys.dbms_lob.getlength(v_blob));',
+'        sys.htp.p(''Content-Disposition: attachment; filename="'' || NVL(v_filename, ''documento.pdf'') || ''"'');',
+'        sys.owa_util.http_header_close;',
+'        sys.wpg_docload.download_file(v_blob);',
+'        apex_application.stop_apex_engine;',
+'    ELSIF v_url IS NOT NULL THEN',
+'        apex_util.redirect_url(p_url => v_url);',
+'    END IF;',
+'END;'))
+,p_process_clob_language=>'PLSQL'
+,p_error_display_location=>'INLINE_IN_NOTIFICATION'
+,p_process_when_button_id=>wwv_flow_imp.id(25417061165808483413)
+,p_internal_uid=>25417061257736483414
 );
 wwv_flow_imp_page.create_page_process(
  p_id=>wwv_flow_imp.id(22370870593614219231)

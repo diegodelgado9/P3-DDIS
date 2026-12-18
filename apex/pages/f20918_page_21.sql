@@ -33,7 +33,7 @@ prompt APPLICATION 20918 - DocuGuest
 -- Application Export:
 --   Application:     20918
 --   Name:            DocuGuest
---   Exported By:     ADRIIJMNZ08@GMAIL.COM
+--   Exported By:     DIEGODELGADOP09@GMAIL.COM
 --   Flashback:       0
 --   Export Type:     Page Export
 --   Manifest
@@ -177,10 +177,13 @@ wwv_flow_imp_page.create_page_item(
 ,p_source_type=>'ALWAYS_NULL'
 ,p_display_as=>'NATIVE_SELECT_LIST'
 ,p_lov=>wwv_flow_string.join(wwv_flow_t_varchar2(
-'SELECT nombre_tipo AS d, codigo_tipo AS r',
-'  FROM tipodoc',
-' WHERE INSTR('','' || REPLACE(permisos_escritura, '' '', '''') || '','', '','' || :F_USER_ROL || '','') > 0',
-' ORDER BY nombre_tipo'))
+'SELECT t.nombre_tipo AS d, t.codigo_tipo AS r',
+'  FROM tipodoc t',
+'  JOIN tipodoc_permiso tp ON tp.codigo_tipo = t.codigo_tipo',
+' WHERE tp.rol = :F_USER_ROL',
+'   AND tp.puede_escribir = ''S''',
+' ORDER BY t.nombre_tipo',
+''))
 ,p_lov_display_null=>'YES'
 ,p_cHeight=>1
 ,p_field_template=>1612549609962752680
