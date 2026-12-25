@@ -494,7 +494,3 @@ CREATE OR REPLACE PACKAGE BODY pkg_repositorio AS
     END archivar_documento;
 END pkg_repositorio;
 /
-```[cite: 8]
-
-Guárdalo como `DOCUGUEST_SCHEMA_DDL_LIMPIO.sql` (o sustituye el `V2`) y entrégalo junto con el `f20918.sql` exportado de la aplicación 20918[cite: 8]. Si lo vas a ejecutar en un esquema vacío para probarlo, hazlo antes de cerrar la entrega.
-
