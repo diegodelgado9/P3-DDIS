@@ -33,7 +33,7 @@ prompt APPLICATION 20918 - DocuGuest
 -- Application Export:
 --   Application:     20918
 --   Name:            DocuGuest
---   Exported By:     SGONGAR95@GMAIL.COM
+--   Exported By:     DIEGODELGADOP09@GMAIL.COM
 --   Flashback:       0
 --   Export Type:     Page Export
 --   Manifest
@@ -62,6 +62,7 @@ wwv_flow_imp_page.create_page(
 ,p_autocomplete_on_off=>'OFF'
 ,p_step_template=>4075783602716660119
 ,p_page_template_options=>'#DEFAULT#'
+,p_required_role=>wwv_flow_imp.id(20580962420946177889)
 ,p_protection_level=>'C'
 ,p_page_component_map=>'18'
 );
@@ -98,13 +99,15 @@ wwv_flow_imp_page.create_page_plug(
 '       END AS situacion',
 '  FROM documento d',
 '  LEFT JOIN lectura l ON l.codigo_doc = d.codigo_doc',
+' WHERE d.estado_doc = ''Publicado''',
 ' GROUP BY d.codigo_doc, d.titulo',
 'HAVING MAX(l.fecha_hora) IS NULL',
 '    OR MAX(l.fecha_hora) < (',
 '           SYS_EXTRACT_UTC(SYSTIMESTAMP)',
-'           - NUMTODSINTERVAL(NVL(TO_NUMBER(:P52_DIAS), 90), ''DAY'')',
+'           - NUMTODSINTERVAL(NVL(TO_NUMBER(:P52_DIAS), 365), ''DAY'')',
 '       )',
-' ORDER BY MAX(l.fecha_hora) ASC NULLS FIRST, d.codigo_doc'))
+' ORDER BY MAX(l.fecha_hora) ASC NULLS FIRST, d.codigo_doc',
+''))
 ,p_plug_source_type=>'NATIVE_IR'
 ,p_ajax_items_to_submit=>'P52_DIAS'
 ,p_prn_content_disposition=>'ATTACHMENT'
@@ -234,7 +237,7 @@ wwv_flow_imp_page.create_page_item(
 ,p_name=>'P52_DIAS'
 ,p_item_sequence=>10
 ,p_item_plug_id=>wwv_flow_imp.id(18499398749727337336)
-,p_item_default=>'90'
+,p_item_default=>'365'
 ,p_prompt=>unistr('Sin lecturas en los \00FAltimos')
 ,p_source_type=>'ALWAYS_NULL'
 ,p_display_as=>'NATIVE_SELECT_LIST'

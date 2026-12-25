@@ -772,6 +772,34 @@ wwv_flow_imp_page.create_page_process(
 ,p_internal_uid=>21154052778204355927
 );
 wwv_flow_imp_page.create_page_process(
+ p_id=>wwv_flow_imp.id(25417061644791483418)
+,p_process_sequence=>10
+,p_process_point=>'BEFORE_HEADER'
+,p_process_type=>'NATIVE_PLSQL'
+,p_process_name=>'Registrar Lectura Silenciosa'
+,p_static_id=>'registrar-lectura-silenciosa'
+,p_process_sql_clob=>wwv_flow_string.join(wwv_flow_t_varchar2(
+'DECLARE',
+'    v_dni empleado.dni%TYPE;',
+'BEGIN',
+'    IF :P22_CODIGO_DOC IS NOT NULL THEN',
+'        SELECT dni',
+'          INTO v_dni',
+'          FROM empleado',
+'         WHERE UPPER(correo) = UPPER(:APP_USER);',
+'',
+'        INSERT INTO lectura (dni_lector, codigo_doc, fecha_hora)',
+'        VALUES (v_dni, :P22_CODIGO_DOC, SYSTIMESTAMP);',
+'    END IF;',
+'EXCEPTION',
+'    WHEN OTHERS THEN',
+'        NULL;',
+'END;',
+''))
+,p_process_clob_language=>'PLSQL'
+,p_internal_uid=>25417061644791483418
+);
+wwv_flow_imp_page.create_page_process(
  p_id=>wwv_flow_imp.id(22370871078511219236)
 ,p_process_sequence=>30
 ,p_process_point=>'AFTER_SUBMIT'

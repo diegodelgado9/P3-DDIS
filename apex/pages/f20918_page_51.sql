@@ -33,7 +33,7 @@ prompt APPLICATION 20918 - DocuGuest
 -- Application Export:
 --   Application:     20918
 --   Name:            DocuGuest
---   Exported By:     SGONGAR95@GMAIL.COM
+--   Exported By:     DIEGODELGADOP09@GMAIL.COM
 --   Flashback:       0
 --   Export Type:     Page Export
 --   Manifest
@@ -62,6 +62,7 @@ wwv_flow_imp_page.create_page(
 ,p_autocomplete_on_off=>'OFF'
 ,p_step_template=>4075783602716660119
 ,p_page_template_options=>'#DEFAULT#'
+,p_required_role=>wwv_flow_imp.id(20580962420946177889)
 ,p_protection_level=>'C'
 ,p_page_component_map=>'18'
 );
@@ -77,7 +78,7 @@ wwv_flow_imp_page.create_page_plug(
 ,p_query_type=>'SQL'
 ,p_plug_source=>wwv_flow_string.join(wwv_flow_t_varchar2(
 'SELECT e.dni,',
-'       e.nombre AS empleado,',
+'       e.nombre || '' '' || e.apellidos AS empleado,',
 '       l.codigo_doc,',
 '       d.titulo,',
 '       TO_CHAR(',
@@ -88,7 +89,8 @@ wwv_flow_imp_page.create_page_plug(
 '  JOIN empleado e  ON e.dni = l.dni_lector',
 '  JOIN documento d ON d.codigo_doc = l.codigo_doc',
 ' WHERE (:P51_DNI IS NULL OR l.dni_lector = :P51_DNI)',
-' ORDER BY l.fecha_hora DESC'))
+' ORDER BY l.fecha_hora DESC',
+''))
 ,p_plug_source_type=>'NATIVE_IR'
 ,p_ajax_items_to_submit=>'P51_DNI'
 ,p_prn_content_disposition=>'ATTACHMENT'
@@ -221,10 +223,11 @@ wwv_flow_imp_page.create_page_item(
 ,p_source_type=>'ALWAYS_NULL'
 ,p_display_as=>'NATIVE_SELECT_LIST'
 ,p_lov=>wwv_flow_string.join(wwv_flow_t_varchar2(
-'SELECT nombre || '' ('' || dni || '')'' AS d,',
+'SELECT nombre || '' '' || apellidos || '' ('' || dni || '')'' AS d,',
 '       dni AS r',
 '  FROM empleado',
-' ORDER BY nombre, dni'))
+' ORDER BY nombre, apellidos, dni',
+''))
 ,p_lov_display_null=>'YES'
 ,p_lov_null_text=>unistr('\2014 Todos los empleados \2014')
 ,p_cHeight=>1

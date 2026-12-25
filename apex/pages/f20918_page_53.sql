@@ -33,7 +33,7 @@ prompt APPLICATION 20918 - DocuGuest
 -- Application Export:
 --   Application:     20918
 --   Name:            DocuGuest
---   Exported By:     SGONGAR95@GMAIL.COM
+--   Exported By:     DIEGODELGADOP09@GMAIL.COM
 --   Flashback:       0
 --   Export Type:     Page Export
 --   Manifest
@@ -62,6 +62,7 @@ wwv_flow_imp_page.create_page(
 ,p_autocomplete_on_off=>'OFF'
 ,p_step_template=>4075783602716660119
 ,p_page_template_options=>'#DEFAULT#'
+,p_required_role=>wwv_flow_imp.id(20580962420946177889)
 ,p_protection_level=>'C'
 ,p_page_component_map=>'04'
 );
@@ -133,7 +134,7 @@ wwv_flow_imp_page.create_jet_chart_series(
 '                  )',
 '              )',
 ')',
-'SELECT TO_CHAR(d.fecha, ''DD/MM/YYYY'') AS dia,',
+'SELECT TO_CHAR(d.fecha, ''YYYY-MM-DD/YYYY'') AS dia,',
 '       SUM(NVL(ld.total_lecturas, 0)) OVER (ORDER BY d.fecha) AS acumulado',
 '  FROM dias d',
 '  LEFT JOIN lecturas_dia ld ON ld.fecha = d.fecha',
@@ -237,6 +238,48 @@ wwv_flow_imp_page.create_jet_chart(
 ,p_legend_position=>'auto'
 );
 wwv_flow_imp_page.create_jet_chart_series(
+ p_id=>wwv_flow_imp.id(25417061532446483417)
+,p_chart_id=>wwv_flow_imp.id(18499399955716337348)
+,p_static_id=>'documentos-subidos'
+,p_seq=>20
+,p_name=>'Documentos Subidos'
+,p_data_source_type=>'SQL'
+,p_data_source=>wwv_flow_string.join(wwv_flow_t_varchar2(
+'WITH dias AS (',
+'    SELECT TRUNC(CAST(SYSTIMESTAMP AT TIME ZONE ''Europe/Madrid'' AS DATE))',
+'           - (LEVEL - 1) AS fecha',
+'      FROM dual',
+'    CONNECT BY LEVEL <= NVL(TO_NUMBER(:P53_DIAS), 30)',
+'),',
+'subidas_dia AS (',
+'    SELECT TRUNC(',
+'               CAST(',
+'                   FROM_TZ(CAST(doc.fecha_subida AS TIMESTAMP), ''UTC'') AT TIME ZONE ''Europe/Madrid''',
+'                   AS DATE',
+'               )',
+'           ) AS fecha,',
+'           COUNT(*) AS total_subidas',
+'      FROM documento doc',
+'     GROUP BY TRUNC(',
+'                  CAST(',
+'                      FROM_TZ(CAST(doc.fecha_subida AS TIMESTAMP), ''UTC'') AT TIME ZONE ''Europe/Madrid''',
+'                      AS DATE',
+'                  )',
+'              )',
+')',
+'SELECT TO_CHAR(d.fecha, ''YYYY-MM-DD'') AS dia,',
+'       NVL(sd.total_subidas, 0) AS total_subidas',
+'  FROM dias d',
+'  LEFT JOIN subidas_dia sd ON sd.fecha = d.fecha',
+' ORDER BY d.fecha ASC',
+''))
+,p_ajax_items_to_submit=>'P53_DIAS'
+,p_items_value_column_name=>'TOTAL_SUBIDAS'
+,p_items_label_column_name=>'DIA'
+,p_assigned_to_y2=>'off'
+,p_items_label_rendered=>false
+);
+wwv_flow_imp_page.create_jet_chart_series(
  p_id=>wwv_flow_imp.id(18499400094189337349)
 ,p_chart_id=>wwv_flow_imp.id(18499399955716337348)
 ,p_static_id=>'lecturas-diarias'
@@ -266,7 +309,7 @@ wwv_flow_imp_page.create_jet_chart_series(
 '                  )',
 '              )',
 ')',
-'SELECT TO_CHAR(d.fecha, ''DD/MM/YYYY'') AS dia,',
+'SELECT TO_CHAR(d.fecha, ''YYYY-MM-DD'') AS dia,',
 '       NVL(ld.total_lecturas, 0) AS total_lecturas',
 '  FROM dias d',
 '  LEFT JOIN lecturas_dia ld ON ld.fecha = d.fecha',
@@ -284,8 +327,6 @@ wwv_flow_imp_page.create_jet_chart_axis(
 ,p_axis=>'x'
 ,p_is_rendered=>'on'
 ,p_title=>unistr('D\00EDa')
-,p_min=>0
-,p_format_type=>'decimal'
 ,p_format_scaling=>'auto'
 ,p_scaling=>'linear'
 ,p_baseline_scaling=>'zero'

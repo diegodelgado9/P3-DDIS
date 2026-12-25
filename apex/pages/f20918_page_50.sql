@@ -33,7 +33,7 @@ prompt APPLICATION 20918 - DocuGuest
 -- Application Export:
 --   Application:     20918
 --   Name:            DocuGuest
---   Exported By:     SGONGAR95@GMAIL.COM
+--   Exported By:     DIEGODELGADOP09@GMAIL.COM
 --   Flashback:       0
 --   Export Type:     Page Export
 --   Manifest
@@ -62,6 +62,7 @@ wwv_flow_imp_page.create_page(
 ,p_autocomplete_on_off=>'OFF'
 ,p_step_template=>4075783602716660119
 ,p_page_template_options=>'#DEFAULT#'
+,p_required_role=>wwv_flow_imp.id(20580962420946177889)
 ,p_protection_level=>'C'
 ,p_page_component_map=>'18'
 );
@@ -93,7 +94,7 @@ wwv_flow_imp_page.create_jet_chart(
 ,p_hover_behavior=>'dim'
 ,p_stack=>'off'
 ,p_connect_nulls=>'Y'
-,p_sorting=>'label-asc'
+,p_sorting=>'value-desc'
 ,p_fill_multi_series_gaps=>true
 ,p_zoom_and_scroll=>'off'
 ,p_tooltip_rendered=>'Y'
