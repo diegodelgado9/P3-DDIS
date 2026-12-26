@@ -1,0 +1,69 @@
+========================================================================
+PROYECTO DOCUGUEST - ENTREGA FINAL (DDSI - GRUPO C1, EQUIPO "C DSADS")
+========================================================================
+
+Integrantes:
+- Diego Delgado Pérez (Subsistema 1: Gestión de Identidad y Accesos)
+- Adrián Varela Jiménez (Subsistema 2: Repositorio y Control de Versiones)
+- Sergio Pelayo Ruiz Montañés (Subsistema 3: Flujos de Revisión y Aprobación)
+- Daniel Torres Rozanova (Subsistema 4: Organización, Categorías y Búsqueda)
+- Sebastián González García (Subsistema 5: Auditoría, Trazabilidad y Estadísticas)
+
+------------------------------------------------------------------------
+1. CONTENIDO DEL PAQUETE DE ENTREGA
+------------------------------------------------------------------------
+
+1) DOCUGUEST_SCHEMA_DDL.sql
+   Script DDL consolidado y limpio del esquema de base de datos en Oracle
+   (exportado desde el workspace WKSP_P3DDSIDSADS y ordenado por dependencias).
+   Incluye:
+   - 10 tablas (EMPLEADO, DOCUMENTO, VERSION, CATEGORIA, ETIQUETA,
+     DOCUMENTO_ETIQUETA, TIPODOC, TIPODOC_PERMISO, COMENTARIO y LECTURA).
+   - Todas las claves primarias, únicas, foráneas y restricciones CHECK.
+   - 2 paquetes PL/SQL (PKG_AUDITORIA y PKG_REPOSITORIO).
+   - 2 procedimientos almacenados (PR_SOLICITAR_REVISION y PR_EVALUAR_DOCUMENTO).
+   - 5 disparadores de reglas de negocio (TRG_COMENTARIO_PUBLICADO,
+     TRG_TRANSICION_ESTADO_DOC, TRG_VALIDAR_ESCRITURA_DOC,
+     TRG_VALIDAR_REVISOR y TRG_CONTROL_VERSION).
+
+2) DOCUGUEST_DATOS_INICIALES.sql
+   Script DML opcional de datos semilla para probar la aplicación desde
+   cero en un esquema vacío. Carga:
+   - 5 empleados de prueba (uno por cada rol + una cuenta inactiva).
+   - Categorías departamentales, etiquetas y tipos de documento con la
+     matriz de permisos de la Restricción Semántica 4.3.
+   - Documentos de ejemplo en distintos estados (Borrador, Pendiente,
+     Publicado, Rechazado y un documento obsoleto sin lecturas en >365 días).
+   - Lecturas simuladas en 60 días para habilitar de inmediato el Panel
+     Mensual de Estadísticas (Página 54) y los informes de auditoría.
+
+3) f20918.sql
+   Exportación completa de la aplicación Oracle APEX (App 20918 - DocuGuest,
+   23 páginas, esquemas de autenticación y autorización por roles y menús
+   adaptados a cada perfil).
+
+4) PRACTICAS-DDSI.pdf
+   Memoria completa del proyecto (Práctica 1, Seminario 1, Práctica 2 con
+   DFD y modelo E/R, Seminario 2 y Práctica 3).
+
+------------------------------------------------------------------------
+2. ORDEN DE INSTALACIÓN EN UN ESQUEMA VACÍO DE ORACLE APEX
+------------------------------------------------------------------------
+
+Paso 1: En SQL Workshop -> Scripts SQL, cargar y ejecutar
+        "DOCUGUEST_SCHEMA_DDL.sql".
+Paso 2: En SQL Workshop -> Scripts SQL, cargar y ejecutar
+        "DOCUGUEST_DATOS_INICIALES.sql".
+Paso 3: En App Builder -> Importar, importar el archivo "f20918.sql"
+        y ejecutar la aplicación.
+
+------------------------------------------------------------------------
+3. CREDENCIALES DE PRUEBA (SI SE EJECUTA DOCUGUEST_DATOS_INICIALES.sql)
+------------------------------------------------------------------------
+
+- Administrador : admin@docuguest.com    / admin123
+- Creador       : creador@docuguest.com  / creador123
+- Revisor       : revisor@docuguest.com  / revisor123
+- Lector        : lector@docuguest.com   / lector123
+- Inactivo      : inactivo@docuguest.com / inactivo123 (acceso denegado)
+
